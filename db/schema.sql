@@ -31,13 +31,14 @@ CREATE TABLE sys_user (
     username    VARCHAR(50)  NOT NULL                COMMENT '登录用户名，全局唯一',
     password    VARCHAR(100) NOT NULL                COMMENT 'BCrypt 密码密文（60 位，预留至 100 位）',
     real_name   VARCHAR(50)           DEFAULT NULL   COMMENT '真实姓名',
-    phone       VARCHAR(20)           DEFAULT NULL   COMMENT '手机号，不唯一',
+    phone       VARCHAR(20)           DEFAULT NULL   COMMENT '手机号，全局唯一（允许 NULL）',
     role        VARCHAR(20)  NOT NULL DEFAULT 'STUDENT' COMMENT '角色：ADMIN-管理员，STUDENT-学员',
     status      TINYINT      NOT NULL DEFAULT 1      COMMENT '状态：1-启用，0-禁用',
     create_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (id),
     UNIQUE KEY uk_username (username),
+    UNIQUE KEY uk_phone (phone),
     CONSTRAINT chk_user_role   CHECK (role IN ('ADMIN', 'STUDENT')),
     CONSTRAINT chk_user_status CHECK (status IN (0, 1))
 ) ENGINE = InnoDB
