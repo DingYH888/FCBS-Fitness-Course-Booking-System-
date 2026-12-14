@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yuhao.fitness.mapper.CoachMapper">
+
+    <!-- 教练 VO 公共字段：附带性别/状态文案与在架课程数 -->
+    <sql id="coachVoColumns">
+        SELECT c.id,
+               c.name,
+               c.gender,
+               CASE c.gender WHEN 1 THEN '男' ELSE '女' END AS gender_text,
+               c.title,
+               c.phone,
+               c.intro,
+               c.avatar,
+               c.status,
+               CASE c.status WHEN 1 THEN '在职' ELSE '离职' END AS status_text,
+               c.create_time,
+               (SELECT COUNT(*) FROM course co WHERE co.coach_id = c.id AND co.status = 1) AS on_sale_course_count
+        FROM coach c
+    </sql>
+
+    <select id="selectPageVO" resultType="com.yuhao.fitness.vo.CoachVO">
+        <include refid="coachVoColumns"/>
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND c.name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="status != null">
+                AND c.status = #{status}
+            </if>
+        </where>
+        ORDER BY c.create_time DESC, c.id DESC
+    </select>
+
+    <select id="selectVOById" resultType="com.yuhao.fitness.vo.CoachVO">
+        <include refid="coachVoColumns"/>
+        WHERE c.id = #{id}
+    </select>
+
+    <select id="selectOnSaleCourseByCoachId" resultType="java.lang.String">
+        SELECT co.name
+        FROM course co
+        WHERE co.coach_id = #{coachId}
+          AND co.status = 1
+        ORDER BY co.start_time
+    </select>
+
+    <select id="countCourseByCoachId" resultType="int">
+        SELECT COUNT(*)
+        FROM course
+        WHERE coach_id = #{coachId}
+    </select>
+
+    <update id="offlineCourseByCoachId">
+        UPDATE course
+        SET status = 0,
+            update_time = NOW()
+        WHERE coach_id = #{coachId}
+          AND status = 1
+    </update>
+
+    <select id="selectOptions" resultType="com.yuhao.fitness.vo.CoachOptionVO">
+        SELECT id, name
+        FROM coach
+        WHERE status = 1
+        ORDER BY id
+    </select>
+
+</mapper>

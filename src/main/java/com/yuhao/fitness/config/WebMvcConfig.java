@@ -28,8 +28,10 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        // classpath 位置用于打包内置资源；file 位置让后台上传的头像无需重启即可访问
         registry.addResourceHandler("/upload/**")
-                .addResourceLocations("classpath:/static/upload/");
+                .addResourceLocations("classpath:/static/upload/",
+                        "file:./src/main/resources/static/upload/");
     }
 
     @Override
