@@ -191,8 +191,7 @@
                 </li>
             </ul>
             <div class="d-flex align-items-center gap-2">
-                <span class="text-white-50 small"
-                      th:text="${'管理员 ' + (#authentication.principal.realName ?: #authentication.principal.username)}">管理员 admin</span>
+                <span class="text-white-50 small">管理员 <span sec:authentication="name">admin</span></span>
                 <form th:action="@{/logout}" method="post" class="m-0">
                     <button type="submit" class="btn btn-outline-light btn-sm">退出</button>
                 </form>

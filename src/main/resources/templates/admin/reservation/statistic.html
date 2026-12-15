@@ -1,71 +1,121 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/admin :: head('预约统计')}"></head>
-<body class="bg-light">
-<nav th:replace="~{fragments/admin :: navbar}"></nav>
+<head th:replace="~{fragments/layout :: head('预约统计')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: adminNav('reservations')}"></div>
 
-<div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="mb-0">预约统计</h5>
-        <a class="btn btn-outline-secondary" th:href="@{/admin/reservations}">返回预约列表</a>
+<main class="container py-4 flex-grow-1">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h1 class="h4 fw-bold mb-0">预约统计</h1>
+        <div class="btn-group" role="group">
+            <a class="btn btn-outline-primary" th:href="@{/admin/reservations}">预约记录</a>
+            <a class="btn btn-primary" th:href="@{/admin/reservations/statistic}">预约统计</a>
+        </div>
     </div>
 
-    <div class="card shadow-sm mb-3">
-        <div class="card-body py-3">
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
             <form class="row g-2 align-items-end" method="get" th:action="@{/admin/reservations/statistic}">
-                <div class="col-md-4">
-                    <label class="form-label small text-muted" for="courseId">课程</label>
+                <div class="col-12 col-md-5">
+                    <label class="form-label small text-secondary" for="courseId">课程</label>
                     <select class="form-select" id="courseId" name="courseId">
                         <option value="" th:selected="${courseId == null}">全部课程</option>
-                        <option th:each="opt : ${courseOptions}"
-                                th:value="${opt.id}" th:text="${opt.name}"
+                        <option th:each="opt : ${courseOptions}" th:value="${opt.id}" th:text="${opt.name}"
                                 th:selected="${courseId != null and courseId == opt.id}">瑜伽基础课</option>
                     </select>
                 </div>
-                <div class="col-md-5">
-                    <button type="submit" class="btn btn-outline-primary">统计</button>
+                <div class="col-12 col-md-7 d-flex gap-2">
+                    <button type="submit" class="btn btn-outline-primary">查询</button>
                     <a class="btn btn-outline-secondary" th:href="@{/admin/reservations/statistic}">重置</a>
                 </div>
             </form>
         </div>
     </div>
 
-    <div class="card shadow-sm">
+    <div th:with="totalCourses=${stats.size()},
+                   totalCapacity=${#lists.isEmpty(stats) ? 0 : #aggregates.sum(stats.![capacity])},
+                   totalBooked=${#lists.isEmpty(stats) ? 0 : #aggregates.sum(stats.![bookedCount])},
+                   avgRate=${totalCapacity > 0 ? (totalBooked * 100 / totalCapacity) : 0}">
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <div class="text-secondary small mb-1">总课程数</div>
+                        <div class="fs-3 fw-bold" th:text="${totalCourses}">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <div class="text-secondary small mb-1">总容量</div>
+                        <div class="fs-3 fw-bold" th:text="${totalCapacity}">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <div class="text-secondary small mb-1">总预约人次</div>
+                        <div class="fs-3 fw-bold" th:text="${totalBooked}">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <div class="text-secondary small mb-1">平均预约率</div>
+                        <div class="fs-3 fw-bold text-success" th:text="|${avgRate}%|">0%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead>
                 <tr>
-                    <th>课程名称</th>
+                    <th>课程</th>
                     <th>教练</th>
                     <th>上课时间</th>
-                    <th>容量</th>
-                    <th>有效预约</th>
+                    <th>总容量</th>
+                    <th>已预约</th>
                     <th>剩余</th>
-                    <th style="width:180px;">预约率</th>
+                    <th style="min-width:190px;">预约率</th>
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:if="${stats.empty}">
-                    <td colspan="7" class="text-center text-muted py-4">暂无统计数据</td>
+                <tr th:if="${#lists.isEmpty(stats)}">
+                    <td colspan="7" class="text-center text-secondary py-5">暂无统计数据</td>
                 </tr>
-                <tr th:each="s : ${stats}">
-                    <td th:text="${s.courseName}">瑜伽基础课</td>
+                <tr th:each="s : ${stats}"
+                    th:with="rateNum=${s.capacity != null and s.capacity > 0
+                                       ? (s.bookedCount * 100 / s.capacity) : 0}">
+                    <td class="fw-semibold" th:text="${s.courseName}">瑜伽基础课</td>
                     <td th:text="${s.coachName}">王老师</td>
-                    <td class="small text-muted"
-                        th:text="${s.startTime != null ? #strings.replace(s.startTime.toString(), 'T', ' ') : '—'}">2026-12-15 19:00</td>
+                    <td class="small text-secondary"
+                        th:text="${#temporals.format(s.startTime, 'yyyy-MM-dd HH:mm')}">2026-12-15 19:00</td>
                     <td th:text="${s.capacity}">20</td>
                     <td th:text="${s.bookedCount}">8</td>
                     <td th:text="${s.remaining}">12</td>
                     <td>
-                        <span th:text="${s.rate}">40%</span>
+                        <div class="progress" style="height:8px;" role="progressbar"
+                             th:attr="aria-valuenow=${rateNum}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar"
+                                 th:classappend="${rateNum ge 100 ? 'bg-danger' : (rateNum ge 80 ? 'bg-warning' : 'bg-success')}"
+                                 th:style="|width:${rateNum ge 100 ? 100 : rateNum}%|"></div>
+                        </div>
+                        <div class="small text-secondary mt-1" th:text="|${rateNum}%|">40%</div>
                     </td>
                 </tr>
                 </tbody>
             </table>
         </div>
     </div>
-</div>
+</main>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

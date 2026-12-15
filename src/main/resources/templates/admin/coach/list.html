@@ -1,36 +1,27 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/admin :: head('教练管理')}"></head>
-<body class="bg-light">
-<nav th:replace="~{fragments/admin :: navbar}"></nav>
+<head th:replace="~{fragments/layout :: head('教练管理')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: adminNav('coaches')}"></div>
 
-<div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="mb-0">教练管理</h5>
+<main class="container py-4 flex-grow-1">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h1 class="h4 fw-bold mb-0">教练管理</h1>
         <a class="btn btn-primary" th:href="@{/admin/coaches/add}">+ 新增教练</a>
     </div>
 
-    <div th:if="${success}" class="alert alert-success py-2" th:text="${success}"></div>
-    <div th:if="${param.success}" class="alert alert-success py-2">操作成功</div>
-    <div th:if="${error}" class="alert alert-danger py-2" th:text="${error}"></div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <div th:if="${param.success}" class="alert alert-success auto-dismiss">操作成功</div>
 
-    <div class="card shadow-sm mb-3">
-        <div class="card-body py-3">
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
             <form class="row g-2 align-items-end" method="get" th:action="@{/admin/coaches}">
-                <div class="col-md-4">
-                    <label class="form-label small text-muted" for="keyword">教练姓名</label>
+                <div class="col-12 col-md-6">
+                    <label class="form-label small text-secondary" for="keyword">教练姓名</label>
                     <input type="text" class="form-control" id="keyword" name="keyword"
                            th:value="${keyword}" placeholder="支持姓名模糊搜索">
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label small text-muted" for="status">状态</label>
-                    <select class="form-select" id="status" name="status">
-                        <option value="" th:selected="${status == null}">全部</option>
-                        <option value="1" th:selected="${status != null and status == 1}">在职</option>
-                        <option value="0" th:selected="${status != null and status == 0}">离职</option>
-                    </select>
-                </div>
-                <div class="col-md-5">
+                <div class="col-12 col-md-6 d-flex gap-2">
                     <button type="submit" class="btn btn-outline-primary">搜索</button>
                     <a class="btn btn-outline-secondary" th:href="@{/admin/coaches}">重置</a>
                 </div>
@@ -38,34 +29,37 @@
         </div>
     </div>
 
-    <div class="card shadow-sm">
+    <div class="card shadow-sm border-0">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead>
                 <tr>
-                    <th style="width:64px;">头像</th>
+                    <th style="width:70px;">ID</th>
                     <th>姓名</th>
                     <th>性别</th>
                     <th>职称/专长</th>
                     <th>电话</th>
                     <th>状态</th>
-                    <th>在架课程</th>
-                    <th>创建时间</th>
-                    <th style="width:220px;">操作</th>
+                    <th style="width:230px;">操作</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:if="${page.records.empty}">
-                    <td colspan="9" class="text-center text-muted py-4">暂无教练数据</td>
+                    <td colspan="7" class="text-center text-secondary py-5">暂无教练数据</td>
                 </tr>
                 <tr th:each="c : ${page.records}">
+                    <td class="text-secondary" th:text="${c.id}">1</td>
                     <td>
-                        <img th:if="${c.avatar != null and !c.avatar.isEmpty()}" th:src="@{${c.avatar}}"
-                             alt="头像" class="rounded" style="width:40px;height:40px;object-fit:cover;">
-                        <span th:unless="${c.avatar != null and !c.avatar.isEmpty()}"
-                              class="text-muted small">未上传</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <img th:if="${c.avatar != null and !c.avatar.isEmpty()}" th:src="@{${c.avatar}}"
+                                 alt="头像" class="rounded-circle"
+                                 style="width:36px;height:36px;object-fit:cover;">
+                            <span th:unless="${c.avatar != null and !c.avatar.isEmpty()}"
+                                  class="bg-secondary-subtle text-secondary rounded-circle d-inline-flex align-items-center justify-content-center"
+                                  style="width:36px;height:36px;font-size:12px;">无</span>
+                            <span class="fw-semibold" th:text="${c.name}">王老师</span>
+                        </div>
                     </td>
-                    <td th:text="${c.name}">王老师</td>
                     <td th:text="${c.genderText}">女</td>
                     <td th:text="${c.title} ?: '—'">高级瑜伽教练</td>
                     <td th:text="${c.phone} ?: '—'">13900000001</td>
@@ -75,16 +69,15 @@
                               th:text="${c.statusText}">在职</span>
                     </td>
                     <td>
-                        <span th:text="${c.onSaleCourseCount}">0</span>
-                        <span class="text-muted small" th:if="${c.onSaleCourseCount > 0}">门在架</span>
-                    </td>
-                    <td class="small text-muted"
-                        th:text="${c.createTime != null ? c.createTime.toString().replace('T', ' ') : '—'}">2026-12-14</td>
-                    <td>
-                        <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/coaches/edit/{id}(id=${c.id})}">编辑</a>
+                        <a class="btn btn-sm btn-outline-primary"
+                           th:href="@{/admin/coaches/edit/{id}(id=${c.id})}">编辑</a>
                         <form class="d-inline" method="post"
                               th:action="@{/admin/coaches/status/{id}(id=${c.id})}"
-                              th:attr="data-confirm=${c.status == 1 ? (c.onSaleCourseCount != null and c.onSaleCourseCount > 0 ? '该教练名下有 ' + c.onSaleCourseCount + ' 门已上架课程，停用后将同步下架（学员已有预约记录保留）。是否继续？' : '确认停用该教练？') : '确认启用该教练？'}">
+                              th:attr="data-confirm=${c.status == 1
+                                  ? (c.onSaleCourseCount != null and c.onSaleCourseCount > 0
+                                      ? '该教练存在已上架课程，确认停用会同步下架相关课程，已有预约将保留，确定继续吗？'
+                                      : '确认停用该教练吗？')
+                                  : '确认启用该教练吗？'}">
                             <input type="hidden" name="status" th:value="${c.status == 1 ? 0 : 1}">
                             <button type="submit" class="btn btn-sm"
                                     th:classappend="${c.status == 1} ? 'btn-outline-warning' : 'btn-outline-success'"
@@ -100,35 +93,37 @@
                 </tbody>
             </table>
         </div>
-        <div class="card-footer d-flex justify-content-between align-items-center"
-             th:if="${page.pages > 0}">
-            <div class="text-muted small">
-                共 <span th:text="${page.total}">0</span> 条，第
-                <span th:text="${page.current}">1</span>/<span th:text="${page.pages}">1</span> 页
-            </div>
-            <ul class="pagination pagination-sm mb-0">
-                <li class="page-item" th:classappend="${page.current <= 1} ? 'disabled'">
-                    <a class="page-link"
-                       th:href="@{/admin/coaches(page=${page.current - 1}, size=${page.size}, keyword=${keyword}, status=${status})}">上一页</a>
-                </li>
-                <li class="page-item" th:classappend="${page.current >= page.pages} ? 'disabled'">
-                    <a class="page-link"
-                       th:href="@{/admin/coaches(page=${page.current + 1}, size=${page.size}, keyword=${keyword}, status=${status})}">下一页</a>
-                </li>
-            </ul>
-        </div>
     </div>
-</div>
+
+    <div class="mt-4"
+         th:with="baseUrl=${keyword != null and !keyword.isEmpty()
+                            ? '/admin/coaches?keyword=' + #uris.escapeQueryParam(keyword)
+                            : '/admin/coaches'}">
+        <div th:replace="~{fragments/layout :: pagination(${page}, ${baseUrl})}"></div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 
 <script>
     document.querySelectorAll('form[data-confirm]').forEach(function (form) {
         form.addEventListener('submit', function (event) {
+            if (form.dataset.submitting === '1') {
+                event.preventDefault();
+                return;
+            }
             if (!window.confirm(form.getAttribute('data-confirm'))) {
                 event.preventDefault();
+                return;
+            }
+            form.dataset.submitting = '1';
+            var button = form.querySelector('button[type="submit"]');
+            if (button) {
+                button.disabled = true;
+                button.textContent = '处理中…';
             }
         });
     });
 </script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

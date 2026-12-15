@@ -1,98 +1,102 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/admin :: head('预约管理')}"></head>
-<body class="bg-light">
-<nav th:replace="~{fragments/admin :: navbar}"></nav>
+<head th:replace="~{fragments/layout :: head('预约管理')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: adminNav('reservations')}"></div>
 
-<div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="mb-0">预约管理</h5>
-        <a class="btn btn-outline-primary" th:href="@{/admin/reservations/statistic}">预约统计</a>
+<main class="container py-4 flex-grow-1">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h1 class="h4 fw-bold mb-0">预约管理</h1>
+        <div class="btn-group" role="group">
+            <a class="btn btn-primary" th:href="@{/admin/reservations}">预约记录</a>
+            <a class="btn btn-outline-primary" th:href="@{/admin/reservations/statistic}">预约统计</a>
+        </div>
     </div>
 
-    <div class="card shadow-sm mb-3">
-        <div class="card-body py-3">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
             <form class="row g-2 align-items-end" method="get" th:action="@{/admin/reservations}">
-                <div class="col-md-4">
-                    <label class="form-label small text-muted" for="courseId">课程</label>
+                <div class="col-12 col-md-5">
+                    <label class="form-label small text-secondary" for="courseId">课程</label>
                     <select class="form-select" id="courseId" name="courseId">
                         <option value="" th:selected="${courseId == null}">全部课程</option>
-                        <option th:each="opt : ${courseOptions}"
-                                th:value="${opt.id}" th:text="${opt.name}"
+                        <option th:each="opt : ${courseOptions}" th:value="${opt.id}" th:text="${opt.name}"
                                 th:selected="${courseId != null and courseId == opt.id}">瑜伽基础课</option>
                     </select>
                 </div>
-                <div class="col-md-5">
-                    <button type="submit" class="btn btn-outline-primary">筛选</button>
+                <div class="col-12 col-md-7 d-flex gap-2">
+                    <button type="submit" class="btn btn-outline-primary">查询</button>
                     <a class="btn btn-outline-secondary" th:href="@{/admin/reservations}">重置</a>
                 </div>
             </form>
         </div>
     </div>
 
-    <div class="card shadow-sm">
+    <div class="card shadow-sm border-0">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead>
                 <tr>
+                    <th style="width:70px;">ID</th>
                     <th>学员</th>
                     <th>课程</th>
                     <th>教练</th>
                     <th>上课时间</th>
                     <th>预约时间</th>
                     <th>状态</th>
-                    <th>取消时间</th>
+                    <th style="width:90px;">操作</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:if="${page.records.empty}">
-                    <td colspan="7" class="text-center text-muted py-4">暂无预约记录</td>
+                    <td colspan="8" class="text-center text-secondary py-5">暂无预约记录</td>
                 </tr>
                 <tr th:each="r : ${page.records}">
+                    <td class="text-secondary" th:text="${r.id}">1</td>
                     <td th:text="${r.userRealName} ?: '—'">学员小李</td>
                     <td>
-                        <div th:text="${r.courseName}">瑜伽基础课</div>
-                        <span th:if="${r.courseOfflineFlag}" class="badge text-bg-warning">课程已下架</span>
+                        <span th:text="${r.courseName}">瑜伽基础课</span>
+                        <span th:if="${r.courseOfflineFlag}"
+                              class="badge bg-warning text-dark ms-1">该课程已下架</span>
                     </td>
                     <td th:text="${r.coachName}">王老师</td>
                     <td class="small">
-                        <div th:text="${r.startTime != null ? #strings.replace(r.startTime.toString(), 'T', ' ') : '—'}">2026-12-15 19:00</div>
-                        <div class="text-muted"
-                             th:text="${r.endTime != null ? '至 ' + #strings.replace(r.endTime.toString(), 'T', ' ') : '—'}">至 2026-12-15 20:00</div>
+                        <div th:text="${#temporals.format(r.startTime, 'yyyy-MM-dd HH:mm')}">2026-12-15 19:00</div>
+                        <div class="text-secondary"
+                             th:text="|至 ${#temporals.format(r.endTime, 'HH:mm')}|">至 20:00</div>
                     </td>
-                    <td class="small text-muted"
-                        th:text="${r.reserveTime != null ? #strings.replace(r.reserveTime.toString(), 'T', ' ') : '—'}">2026-12-13 10:00</td>
+                    <td class="small text-secondary"
+                        th:text="${#temporals.format(r.reserveTime, 'yyyy-MM-dd HH:mm')}">2026-12-13 10:00</td>
                     <td>
                         <span class="badge"
-                              th:classappend="${r.stateText == '已预约' ? 'text-bg-success' : (r.stateText == '已完成' ? 'text-bg-secondary' : 'text-bg-dark')}"
+                              th:classappend="${r.stateText == '已预约'
+                                               ? 'text-bg-primary'
+                                               : (r.stateText == '已完成'
+                                                  ? 'text-bg-secondary'
+                                                  : 'bg-secondary-subtle text-secondary border')}"
                               th:text="${r.stateText}">已预约</span>
+                        <div class="small text-secondary mt-1" th:if="${r.cancelTime != null}"
+                             th:text="|取消于 ${#temporals.format(r.cancelTime, 'yyyy-MM-dd HH:mm')}|">
+                            取消于 2026-12-15 10:00
+                        </div>
                     </td>
-                    <td class="small text-muted"
-                        th:text="${r.cancelTime != null ? #strings.replace(r.cancelTime.toString(), 'T', ' ') : '—'}">—</td>
+                    <td><span class="text-secondary small">—</span></td>
                 </tr>
                 </tbody>
             </table>
         </div>
-        <div class="card-footer d-flex justify-content-between align-items-center"
-             th:if="${page.pages > 0}">
-            <div class="text-muted small">
-                共 <span th:text="${page.total}">0</span> 条，第
-                <span th:text="${page.current}">1</span>/<span th:text="${page.pages}">1</span> 页
-            </div>
-            <ul class="pagination pagination-sm mb-0">
-                <li class="page-item" th:classappend="${page.current <= 1} ? 'disabled'">
-                    <a class="page-link"
-                       th:href="@{/admin/reservations(page=${page.current - 1}, size=${page.size}, courseId=${courseId})}">上一页</a>
-                </li>
-                <li class="page-item" th:classappend="${page.current >= page.pages} ? 'disabled'">
-                    <a class="page-link"
-                       th:href="@{/admin/reservations(page=${page.current + 1}, size=${page.size}, courseId=${courseId})}">下一页</a>
-                </li>
-            </ul>
-        </div>
     </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <div class="mt-4"
+         th:with="baseUrl=${courseId != null
+                            ? '/admin/reservations?courseId=' + courseId
+                            : '/admin/reservations'}">
+        <div th:replace="~{fragments/layout :: pagination(${page}, ${baseUrl})}"></div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

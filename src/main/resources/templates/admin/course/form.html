@@ -1,29 +1,30 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/admin :: head(${title})}"></head>
-<body class="bg-light">
-<nav th:replace="~{fragments/admin :: navbar}"></nav>
+<head th:replace="~{fragments/layout :: head(${editing ? '编辑课程' : '新增课程'})}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: adminNav('courses')}"></div>
 
-<div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="mb-0" th:text="${title}">新增课程</h5>
+<main class="container py-4 flex-grow-1">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h1 class="h4 fw-bold mb-0" th:text="${editing ? '编辑课程' : '新增课程'}">新增课程</h1>
         <a class="btn btn-outline-secondary" th:href="@{/admin/courses}">返回列表</a>
     </div>
 
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <div th:if="${error}" class="alert alert-danger py-2" th:text="${error}"></div>
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+
             <form method="post" th:action="@{${formAction}}" th:object="${course}">
                 <div class="row g-3">
-                    <div class="col-md-6">
+                    <div class="col-12 col-md-6">
                         <label class="form-label" for="name">课程名称 <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="name" th:field="*{name}"
                                th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
                                placeholder="请输入课程名称">
-                        <div class="invalid-feedback" th:errors="*{name}"></div>
+                        <span class="text-danger small" th:errors="*{name}"></span>
                     </div>
 
-                    <div class="col-md-6">
+                    <div class="col-12 col-md-6">
                         <label class="form-label" for="coachId">授课教练 <span class="text-danger">*</span></label>
                         <select class="form-select" id="coachId" th:field="*{coachId}"
                                 th:classappend="${#fields.hasErrors('coachId')} ? 'is-invalid'">
@@ -31,37 +32,42 @@
                             <option th:each="opt : ${coachOptions}"
                                     th:value="${opt.id}" th:text="${opt.name}">王老师</option>
                         </select>
-                        <div class="invalid-feedback" th:errors="*{coachId}"></div>
+                        <span class="text-danger small" th:errors="*{coachId}"></span>
                         <div class="form-text">仅列出在职教练；已离职教练的课程不能重新上架。</div>
                     </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label" for="startTime">开始时间 <span class="text-danger">*</span></label>
-                        <input type="datetime-local" class="form-control" id="startTime" th:field="*{startTime}"
-                               step="60"
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="startTime">上课开始时间 <span class="text-danger">*</span></label>
+                        <input type="datetime-local" class="form-control" id="startTime" name="startTime" step="60"
+                               th:value="${course.startTime != null
+                                          ? #temporals.format(course.startTime, 'yyyy-MM-dd''T''HH:mm') : ''}"
                                th:classappend="${#fields.hasErrors('startTime')} ? 'is-invalid'">
-                        <div class="invalid-feedback" th:errors="*{startTime}"></div>
+                        <span class="text-danger small" th:errors="*{startTime}"></span>
                     </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label" for="endTime">结束时间 <span class="text-danger">*</span></label>
-                        <input type="datetime-local" class="form-control" id="endTime" th:field="*{endTime}"
-                               step="60"
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="endTime">上课结束时间 <span class="text-danger">*</span></label>
+                        <input type="datetime-local" class="form-control" id="endTime" name="endTime" step="60"
+                               th:value="${course.endTime != null
+                                          ? #temporals.format(course.endTime, 'yyyy-MM-dd''T''HH:mm') : ''}"
                                th:classappend="${#fields.hasErrors('endTime')} ? 'is-invalid'">
-                        <div class="invalid-feedback" th:errors="*{endTime}"></div>
+                        <span class="text-danger small" th:errors="*{endTime}"></span>
                         <div class="form-text">结束时间必须晚于开始时间。</div>
                     </div>
 
-                    <div class="col-md-6">
+                    <div class="col-12 col-md-6">
                         <label class="form-label" for="capacity">课程容量 <span class="text-danger">*</span></label>
                         <input type="number" class="form-control" id="capacity" th:field="*{capacity}"
                                min="1" step="1"
                                th:classappend="${#fields.hasErrors('capacity')} ? 'is-invalid'">
-                        <div class="invalid-feedback" th:errors="*{capacity}"></div>
-                        <div class="form-text" th:if="${editing}">容量不能小于已预约人数。</div>
+                        <span class="text-danger small" th:errors="*{capacity}"></span>
+                        <div class="form-text" th:if="${bookedCount != null}">
+                            当前已预约 <strong th:text="${bookedCount}">0</strong> 人，容量不可小于该值
+                        </div>
+                        <div class="form-text" th:if="${bookedCount == null}">容量不能小于已预约人数。</div>
                     </div>
 
-                    <div class="col-md-6" th:if="${!editing}">
+                    <div class="col-12 col-md-6" th:if="${!editing}">
                         <label class="form-label" for="status">状态</label>
                         <select class="form-select" id="status" th:field="*{status}">
                             <option th:each="opt : ${statusOptions}"
@@ -69,7 +75,7 @@
                         </select>
                     </div>
 
-                    <div class="col-md-6" th:if="${editing}">
+                    <div class="col-12 col-md-6" th:if="${editing}">
                         <label class="form-label">状态</label>
                         <div>
                             <span class="badge"
@@ -79,61 +85,70 @@
                         </div>
                     </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label" for="image">课程配图</label>
-                        <input type="text" class="form-control" id="image" th:field="*{image}"
-                               th:classappend="${#fields.hasErrors('image')} ? 'is-invalid'"
-                               placeholder="/upload/course/xxx.jpg">
-                        <div class="invalid-feedback" th:errors="*{image}"></div>
-                        <input type="file" class="form-control mt-2" id="imageFile"
-                               accept="image/jpeg,image/png,image/webp">
-                        <div class="form-text">支持 jpg/jpeg/png/webp，不超过 2MB，上传后自动填入地址。</div>
-                        <img id="imagePreview" th:src="${course.image}" alt="配图预览"
-                             class="mt-2 rounded border"
-                             th:classappend="${course.image == null or course.image.isEmpty()} ? 'd-none'"
-                             style="height:100px;object-fit:cover;">
+                    <div class="col-12">
+                        <label class="form-label" for="imageFile">课程配图</label>
+                        <input type="hidden" id="image" th:field="*{image}">
+                        <div class="d-flex flex-column flex-sm-row gap-2">
+                            <input type="file" class="form-control" id="imageFile"
+                                   accept="image/jpeg,image/png,image/webp">
+                            <button type="button" class="btn btn-outline-primary flex-shrink-0" id="imageUploadBtn">上传配图</button>
+                        </div>
+                        <div class="form-text">支持 jpg/jpeg/png/webp，不超过 2MB。</div>
+                        <span class="text-danger small" th:errors="*{image}"></span>
+                        <div>
+                            <img id="imagePreview" th:src="${course.image}" alt="配图预览"
+                                 class="mt-2 rounded border"
+                                 th:classappend="${course.image == null or course.image.isEmpty()} ? 'd-none'"
+                                 style="height:110px;object-fit:cover;">
+                        </div>
                     </div>
 
                     <div class="col-12">
                         <label class="form-label" for="intro">课程介绍</label>
-                        <textarea class="form-control" id="intro" rows="4" th:field="*{intro}"
+                        <textarea class="form-control" id="intro" rows="5" th:field="*{intro}"
                                   th:classappend="${#fields.hasErrors('intro')} ? 'is-invalid'"
                                   placeholder="课程内容、适合人群、注意事项等"></textarea>
-                        <div class="invalid-feedback" th:errors="*{intro}"></div>
+                        <span class="text-danger small" th:errors="*{intro}"></span>
                     </div>
 
                     <div class="col-12 d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">保存</button>
-                        <a class="btn btn-outline-secondary" th:href="@{/admin/courses}">取消</a>
+                        <button type="submit" class="btn btn-primary px-4">保存</button>
+                        <button type="button" class="btn btn-outline-secondary px-4"
+                                onclick="history.back()">取消</button>
                     </div>
                 </div>
             </form>
         </div>
     </div>
-</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 
 <script>
     (function () {
         var fileInput = document.getElementById('imageFile');
         var imageInput = document.getElementById('image');
         var preview = document.getElementById('imagePreview');
+        var uploadBtn = document.getElementById('imageUploadBtn');
         var csrfToken = document.querySelector('meta[name="_csrf"]').content;
         var csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
 
-        fileInput.addEventListener('change', function () {
+        uploadBtn.addEventListener('click', function () {
             var file = fileInput.files && fileInput.files[0];
             if (!file) {
+                alert('请先选择配图文件');
                 return;
             }
             if (file.size > 2 * 1024 * 1024) {
                 alert('课程配图大小不能超过 2MB');
-                fileInput.value = '';
                 return;
             }
             var data = new FormData();
             data.append('file', file);
             var headers = {};
             headers[csrfHeader] = csrfToken;
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = '上传中…';
             fetch('/admin/courses/upload', { method: 'POST', headers: headers, body: data })
                 .then(function (resp) { return resp.json(); })
                 .then(function (json) {
@@ -145,10 +160,13 @@
                         alert(json.message || '上传失败');
                     }
                 })
-                .catch(function () { alert('上传失败，请重试'); });
+                .catch(function () { alert('上传失败，请重试'); })
+                .finally(function () {
+                    uploadBtn.disabled = false;
+                    uploadBtn.textContent = '上传配图';
+                });
         });
     })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
