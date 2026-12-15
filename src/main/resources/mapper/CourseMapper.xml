@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yuhao.fitness.mapper.CourseMapper">
+
+    <!-- 后台课程 VO 公共字段：附带教练姓名、剩余名额与状态文案 -->
+    <sql id="courseAdminColumns">
+        SELECT c.id,
+               c.name,
+               c.coach_id,
+               co.name AS coach_name,
+               c.start_time,
+               c.end_time,
+               c.capacity,
+               c.booked_count,
+               (c.capacity - c.booked_count) AS remaining,
+               c.status,
+               CASE c.status WHEN 1 THEN '已上架' ELSE '已下架' END AS status_text,
+               c.image,
+               c.intro,
+               c.create_time
+        FROM course c
+        INNER JOIN coach co ON co.id = c.coach_id
+    </sql>
+
+    <!-- 前台课程 VO 公共字段：名额文案、可预约标记与状态文案 -->
+    <sql id="coursePortalColumns">
+        SELECT c.id,
+               c.name,
+               co.name AS coach_name,
+               co.title AS coach_title,
+               c.start_time,
+               c.end_time,
+               c.capacity,
+               c.booked_count,
+               c.image,
+               c.intro,
+               (c.status = 1 AND c.end_time &gt; NOW() AND c.booked_count &lt; c.capacity) AS available,
+               CONCAT(c.booked_count, '/', c.capacity) AS capacity_text,
+               CASE
+                   WHEN c.end_time &lt;= NOW() THEN '已结束'
+                   WHEN c.booked_count &gt;= c.capacity THEN '已满'
+                   ELSE '可预约'
+               END AS state_text
+        FROM course c
+        INNER JOIN coach co ON co.id = c.coach_id
+    </sql>
+
+    <select id="selectAdminPage" resultType="com.yuhao.fitness.vo.CourseAdminVO">
+        <include refid="courseAdminColumns"/>
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND c.name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="status != null">
+                AND c.status = #{status}
+            </if>
+            <if test="coachId != null">
+                AND c.coach_id = #{coachId}
+            </if>
+        </where>
+        ORDER BY c.create_time DESC, c.id DESC
+    </select>
+
+    <select id="selectAdminById" resultType="com.yuhao.fitness.vo.CourseAdminVO">
+        <include refid="courseAdminColumns"/>
+        WHERE c.id = #{id}
+    </select>
+
+    <!-- 前台列表：只展示已上架且未结束的课程，过滤条件必须落在 SQL 上 -->
+    <select id="selectPortalPage" resultType="com.yuhao.fitness.vo.CoursePortalVO">
+        <include refid="coursePortalColumns"/>
+        WHERE c.status = 1
+          AND c.end_time &gt; NOW()
+        <if test="keyword != null and keyword != ''">
+            AND c.name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        ORDER BY c.start_time ASC, c.id ASC
+    </select>
+
+    <select id="selectPortalDetail" resultType="com.yuhao.fitness.vo.CoursePortalVO">
+        <include refid="coursePortalColumns"/>
+        WHERE c.id = #{id}
+          AND c.status = 1
+          AND c.end_time &gt; NOW()
+    </select>
+
+    <select id="countActiveReservationByCourseId" resultType="int">
+        SELECT COUNT(*)
+        FROM reservation
+        WHERE course_id = #{courseId}
+          AND active_course_id IS NOT NULL
+    </select>
+
+    <!-- 预约成功：条件更新，名额已满或已下架时影响行数为 0，由调用方判定失败 -->
+    <update id="increaseBookedCount">
+        UPDATE course
+        SET booked_count = booked_count + 1
+        WHERE id = #{id}
+          AND status = 1
+          AND booked_count &lt; capacity
+    </update>
+
+    <!-- 取消预约：条件更新，计数为 0 时不动，防止出现负数 -->
+    <update id="decreaseBookedCount">
+        UPDATE course
+        SET booked_count = booked_count - 1
+        WHERE id = #{id}
+          AND booked_count &gt; 0
+    </update>
+
+</mapper>

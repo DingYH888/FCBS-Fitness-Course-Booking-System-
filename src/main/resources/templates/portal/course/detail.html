@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/portal :: head(${course.name})}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragments/portal :: navbar}"></nav>
+
+<div class="container">
+    <div class="mb-3">
+        <a class="btn btn-outline-secondary btn-sm" th:href="@{/portal/courses}">← 返回课程列表</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="row g-0">
+            <div class="col-md-5 bg-secondary-subtle d-flex align-items-center justify-content-center"
+                 style="min-height:280px;">
+                <img th:if="${course.image != null and !course.image.isEmpty()}" th:src="@{${course.image}}"
+                     alt="课程配图" class="w-100 h-100" style="object-fit:cover;min-height:280px;"
+                     onerror="this.style.display='none'">
+                <span th:unless="${course.image != null and !course.image.isEmpty()}"
+                      class="text-muted">暂无配图</span>
+            </div>
+            <div class="col-md-7">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h4 class="mb-0" th:text="${course.name}">瑜伽基础课</h4>
+                        <span class="badge"
+                              th:classappend="${course.stateText == '可预约' ? 'text-bg-success' : (course.stateText == '已满' ? 'text-bg-danger' : 'text-bg-secondary')}"
+                              th:text="${course.stateText}">可预约</span>
+                    </div>
+
+                    <div class="text-muted mb-3">
+                        <span th:text="${course.coachName}">王老师</span>
+                        <span th:if="${course.coachTitle != null and !course.coachTitle.isEmpty()}"
+                              th:text="'· ' + ${course.coachTitle}">· 高级瑜伽教练</span>
+                    </div>
+
+                    <dl class="row small mb-3">
+                        <dt class="col-sm-3 text-muted fw-normal">上课时间</dt>
+                        <dd class="col-sm-9">
+                            <div th:text="${course.startTime != null ? #strings.replace(course.startTime.toString(), 'T', ' ') : '—'}">2026-12-15 19:00</div>
+                            <div class="text-muted"
+                                 th:text="${course.endTime != null ? '至 ' + #strings.replace(course.endTime.toString(), 'T', ' ') : '—'}">至 2026-12-15 20:00</div>
+                        </dd>
+                        <dt class="col-sm-3 text-muted fw-normal">名额</dt>
+                        <dd class="col-sm-9">
+                            <span th:text="|${course.capacityText}（已约 ${course.bookedCount} / 共 ${course.capacity}）|">1/20</span>
+                        </dd>
+                    </dl>
+
+                    <h6 class="text-muted">课程介绍</h6>
+                    <p class="mb-0" style="white-space: pre-wrap;"
+                       th:text="${course.intro} ?: '暂无介绍'">适合零基础学员的哈他瑜伽入门课程。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
