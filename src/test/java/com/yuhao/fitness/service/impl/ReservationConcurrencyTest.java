@@ -162,6 +162,64 @@ class ReservationConcurrencyTest {
         assertThat(activeCount).isEqualTo(1L);
     }
 
+    @Test
+    @DisplayName("20 线程同一用户并发预约同一课程：仅 1 条有效预约，其余全部为重复预约")
+    void concurrentSameUserReserveShouldCreateOnlyOneActiveReservation() throws Exception {
+        final Long sameUserId = userIds.get(0);
+        ExecutorService pool = Executors.newFixedThreadPool(THREADS);
+        CountDownLatch ready = new CountDownLatch(THREADS);
+        CountDownLatch start = new CountDownLatch(1);
+        CountDownLatch done = new CountDownLatch(THREADS);
+        AtomicInteger success = new AtomicInteger();
+        AtomicInteger duplicate = new AtomicInteger();
+        List<Throwable> unexpected = Collections.synchronizedList(new ArrayList<>());
+
+        try {
+            for (int i = 0; i < THREADS; i++) {
+                pool.submit(() -> {
+                    ready.countDown();
+                    try {
+                        start.await();
+                        reservationService.reserve(sameUserId, courseId);
+                        success.incrementAndGet();
+                    } catch (BizException ex) {
+                        if (Objects.equals(ex.getCode(), ResultCode.DUPLICATE_RESERVATION.getCode())) {
+                            duplicate.incrementAndGet();
+                        } else {
+                            unexpected.add(ex);
+                        }
+                    } catch (Throwable t) {
+                        unexpected.add(t);
+                    } finally {
+                        done.countDown();
+                    }
+                });
+            }
+            assertThat(ready.await(10, TimeUnit.SECONDS)).isTrue();
+            start.countDown();
+            assertThat(done.await(60, TimeUnit.SECONDS)).isTrue();
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(unexpected).isEmpty();
+        assertThat(success.get()).isEqualTo(1);
+        assertThat(duplicate.get()).isEqualTo(THREADS - 1);
+
+        // 失败请求的名额 +1 必须随事务回滚，最终只保留 1 个名额
+        assertThat(courseMapper.selectById(courseId).getBookedCount()).isEqualTo(1);
+
+        Long totalRows = reservationMapper.selectCount(Wrappers.<Reservation>lambdaQuery()
+                .eq(Reservation::getUserId, sameUserId)
+                .eq(Reservation::getCourseId, courseId));
+        Long activeRows = reservationMapper.selectCount(Wrappers.<Reservation>lambdaQuery()
+                .eq(Reservation::getUserId, sameUserId)
+                .eq(Reservation::getCourseId, courseId)
+                .isNotNull(Reservation::getActiveCourseId));
+        assertThat(totalRows).isEqualTo(1L);
+        assertThat(activeRows).isEqualTo(1L);
+    }
+
     private ConcurrentResult runConcurrentReserve(Long targetCourseId) throws Exception {
         List<Long> users = new ArrayList<>(userIds);
         ExecutorService pool = Executors.newFixedThreadPool(THREADS);

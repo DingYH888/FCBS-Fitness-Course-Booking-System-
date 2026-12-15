@@ -21,8 +21,13 @@ public interface ReservationMapper extends BaseMapper<Reservation> {
     /** 统计用户对某课程的有效预约数（走唯一索引 uk_user_active_course） */
     int countActiveByUserAndCourse(@Param("userId") Long userId, @Param("courseId") Long courseId);
 
-    /** 查询与目标时间段冲突的有效预约课程名（区间相交判定） */
+    /**
+     * 查询与目标时间段冲突的有效预约课程名（区间相交判定）。
+     * 排除目标课程本身：同一课程的重复预约由前置重复校验与唯一索引负责，
+     * 避免并发下把已提交的同课程预约误判为时间冲突。
+     */
     List<String> selectConflictList(@Param("userId") Long userId,
+                                    @Param("courseId") Long courseId,
                                     @Param("startTime") LocalDateTime startTime,
                                     @Param("endTime") LocalDateTime endTime);
 

@@ -1,16 +1,17 @@
 package com.yuhao.fitness.controller;
 
+import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 临时验收控制器：阶段 4 建立正式前台/后台控制器后删除。
+ * 站点根路径入口：统一跳转到前台课程列表。
+ * 未登录访问时由 Spring Security 拦截并重定向到登录页。
  */
-@RestController
+@Controller
 public class HomeController {
 
     @GetMapping("/")
     public String home() {
-        return "fitness-booking started";
+        return "redirect:/portal/courses";
     }
 }

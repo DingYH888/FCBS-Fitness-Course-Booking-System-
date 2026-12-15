@@ -10,13 +10,15 @@
           AND active_course_id = #{courseId}
     </select>
 
-    <!-- 时间冲突：目标区间 [start, end) 与已有有效预约区间相交，走 idx_user_active -->
+    <!-- 时间冲突：目标区间 [start, end) 与已有有效预约区间相交，走 idx_user_active；
+         排除目标课程，同一课程的重复预约交给重复校验与唯一索引处理 -->
     <select id="selectConflictList" resultType="java.lang.String">
         SELECT c.name
         FROM reservation r
         INNER JOIN course c ON c.id = r.course_id
         WHERE r.user_id = #{userId}
           AND r.active_course_id IS NOT NULL
+          AND r.course_id &lt;&gt; #{courseId}
           AND #{startTime} &lt; c.end_time
           AND c.start_time &lt; #{endTime}
         ORDER BY c.start_time

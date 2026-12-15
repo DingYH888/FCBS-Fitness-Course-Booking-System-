@@ -66,10 +66,11 @@ public class ReservationServiceImpl implements ReservationService {
             throw new BizException(ResultCode.DUPLICATE_RESERVATION);
         }
         // ④ 时间冲突：targetStart < existEnd AND existStart < targetEnd
+        //    排除目标课程本身，同一课程的重复由 ③ 与唯一索引负责；
         //    已知限制：同一用户并发提交两门时间重叠的课程时，两个请求可能同时通过本校验。
         //    现有约束禁止 FOR UPDATE / synchronized，不额外引入用户级锁，接受该极小概率窗口。
         List<String> conflicts = reservationMapper.selectConflictList(
-                userId, course.getStartTime(), course.getEndTime());
+                userId, courseId, course.getStartTime(), course.getEndTime());
         if (!conflicts.isEmpty()) {
             throw new BizException(ResultCode.TIME_CONFLICT,
                     "该时段与已预约课程「" + String.join("、", conflicts) + "」冲突");

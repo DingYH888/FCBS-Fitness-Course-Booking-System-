@@ -33,6 +33,7 @@
                                     th:value="${opt.id}" th:text="${opt.name}">王老师</option>
                         </select>
                         <span class="text-danger small" th:errors="*{coachId}"></span>
+                        <div class="form-text" th:if="${#lists.isEmpty(coachOptions)}">暂无可选教练，请先在教练管理中新增在职教练。</div>
                         <div class="form-text">仅列出在职教练；已离职教练的课程不能重新上架。</div>
                     </div>
 

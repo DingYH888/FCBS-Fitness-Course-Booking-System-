@@ -93,7 +93,7 @@ class ReservationServiceImplTest {
         Course course = futureOnlineCourse();
         when(courseMapper.selectById(COURSE_ID)).thenReturn(course);
         when(reservationMapper.countActiveByUserAndCourse(USER_ID, COURSE_ID)).thenReturn(0);
-        when(reservationMapper.selectConflictList(eq(USER_ID), eq(course.getStartTime()), eq(course.getEndTime())))
+        when(reservationMapper.selectConflictList(eq(USER_ID), eq(COURSE_ID), eq(course.getStartTime()), eq(course.getEndTime())))
                 .thenReturn(List.of());
         when(courseMapper.increaseBookedCount(COURSE_ID)).thenReturn(1);
         when(reservationMapper.insert(any(Reservation.class))).thenReturn(1);
@@ -165,7 +165,7 @@ class ReservationServiceImplTest {
         Course course = futureOnlineCourse();
         when(courseMapper.selectById(COURSE_ID)).thenReturn(course);
         when(reservationMapper.countActiveByUserAndCourse(USER_ID, COURSE_ID)).thenReturn(0);
-        when(reservationMapper.selectConflictList(eq(USER_ID), eq(course.getStartTime()), eq(course.getEndTime())))
+        when(reservationMapper.selectConflictList(eq(USER_ID), eq(COURSE_ID), eq(course.getStartTime()), eq(course.getEndTime())))
                 .thenReturn(List.of("力量训练"));
 
         assertThatThrownBy(() -> reservationService.reserve(USER_ID, COURSE_ID))
@@ -183,7 +183,7 @@ class ReservationServiceImplTest {
         Course course = futureOnlineCourse();
         when(courseMapper.selectById(COURSE_ID)).thenReturn(course);
         when(reservationMapper.countActiveByUserAndCourse(USER_ID, COURSE_ID)).thenReturn(0);
-        when(reservationMapper.selectConflictList(eq(USER_ID), eq(course.getStartTime()), eq(course.getEndTime())))
+        when(reservationMapper.selectConflictList(eq(USER_ID), eq(COURSE_ID), eq(course.getStartTime()), eq(course.getEndTime())))
                 .thenReturn(List.of());
         when(courseMapper.increaseBookedCount(COURSE_ID)).thenReturn(0);
 
@@ -202,7 +202,7 @@ class ReservationServiceImplTest {
         Course course = futureOnlineCourse();
         when(courseMapper.selectById(COURSE_ID)).thenReturn(course);
         when(reservationMapper.countActiveByUserAndCourse(USER_ID, COURSE_ID)).thenReturn(0);
-        when(reservationMapper.selectConflictList(eq(USER_ID), eq(course.getStartTime()), eq(course.getEndTime())))
+        when(reservationMapper.selectConflictList(eq(USER_ID), eq(COURSE_ID), eq(course.getStartTime()), eq(course.getEndTime())))
                 .thenReturn(List.of());
         when(courseMapper.increaseBookedCount(COURSE_ID)).thenReturn(1);
         when(reservationMapper.insert(any(Reservation.class)))
