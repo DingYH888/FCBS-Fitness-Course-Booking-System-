@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/portal :: head('我的预约')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragments/portal :: navbar}"></nav>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">我的预约</h5>
+        <a class="btn btn-outline-primary btn-sm" th:href="@{/portal/courses}">去预约课程</a>
+    </div>
+
+    <div th:if="${param.success}" class="alert alert-success py-2" th:text="${param.success[0]}">预约成功</div>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>课程名称</th>
+                    <th>教练</th>
+                    <th>上课时间</th>
+                    <th>预约时间</th>
+                    <th>状态</th>
+                    <th style="width:110px;">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${page.records.empty}">
+                    <td colspan="6" class="text-center text-muted py-4">暂无预约记录，去课程列表看看吧</td>
+                </tr>
+                <tr th:each="r : ${page.records}">
+                    <td>
+                        <div th:text="${r.courseName}">瑜伽基础课</div>
+                        <span th:if="${r.courseOfflineFlag}" class="badge text-bg-warning">课程已下架</span>
+                    </td>
+                    <td th:text="${r.coachName}">王老师</td>
+                    <td class="small">
+                        <div th:text="${r.startTime != null ? #strings.replace(r.startTime.toString(), 'T', ' ') : '—'}">2026-12-15 19:00</div>
+                        <div class="text-muted"
+                             th:text="${r.endTime != null ? '至 ' + #strings.replace(r.endTime.toString(), 'T', ' ') : '—'}">至 2026-12-15 20:00</div>
+                    </td>
+                    <td class="small text-muted"
+                        th:text="${r.reserveTime != null ? #strings.replace(r.reserveTime.toString(), 'T', ' ') : '—'}">2026-12-13 10:00</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${r.stateText == '已预约' ? 'text-bg-success' : (r.stateText == '已完成' ? 'text-bg-secondary' : 'text-bg-dark')}"
+                              th:text="${r.stateText}">已预约</span>
+                        <div class="small text-muted" th:if="${r.cancelTime != null}"
+                             th:text="${'取消于 ' + #strings.replace(r.cancelTime.toString(), 'T', ' ')}">取消于</div>
+                    </td>
+                    <td>
+                        <form th:if="${r.canCancel}" method="post"
+                              th:action="@{/portal/reservations/cancel/{id}(id=${r.id})}"
+                              data-confirm="确认取消该预约？取消后名额将释放。">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">取消预约</button>
+                        </form>
+                        <span th:unless="${r.canCancel}" class="text-muted small">—</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center"
+             th:if="${page.pages > 0}">
+            <div class="text-muted small">
+                共 <span th:text="${page.total}">0</span> 条，第
+                <span th:text="${page.current}">1</span>/<span th:text="${page.pages}">1</span> 页
+            </div>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" th:classappend="${page.current <= 1} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{/portal/reservations(page=${page.current - 1}, size=${page.size})}">上一页</a>
+                </li>
+                <li class="page-item" th:classappend="${page.current >= page.pages} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{/portal/reservations(page=${page.current + 1}, size=${page.size})}">下一页</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            if (!window.confirm(form.getAttribute('data-confirm'))) {
+                event.preventDefault();
+            }
+        });
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

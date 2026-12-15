@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('预约统计')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragments/admin :: navbar}"></nav>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">预约统计</h5>
+        <a class="btn btn-outline-secondary" th:href="@{/admin/reservations}">返回预约列表</a>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body py-3">
+            <form class="row g-2 align-items-end" method="get" th:action="@{/admin/reservations/statistic}">
+                <div class="col-md-4">
+                    <label class="form-label small text-muted" for="courseId">课程</label>
+                    <select class="form-select" id="courseId" name="courseId">
+                        <option value="" th:selected="${courseId == null}">全部课程</option>
+                        <option th:each="opt : ${courseOptions}"
+                                th:value="${opt.id}" th:text="${opt.name}"
+                                th:selected="${courseId != null and courseId == opt.id}">瑜伽基础课</option>
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <button type="submit" class="btn btn-outline-primary">统计</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/admin/reservations/statistic}">重置</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>课程名称</th>
+                    <th>教练</th>
+                    <th>上课时间</th>
+                    <th>容量</th>
+                    <th>有效预约</th>
+                    <th>剩余</th>
+                    <th style="width:180px;">预约率</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${stats.empty}">
+                    <td colspan="7" class="text-center text-muted py-4">暂无统计数据</td>
+                </tr>
+                <tr th:each="s : ${stats}">
+                    <td th:text="${s.courseName}">瑜伽基础课</td>
+                    <td th:text="${s.coachName}">王老师</td>
+                    <td class="small text-muted"
+                        th:text="${s.startTime != null ? #strings.replace(s.startTime.toString(), 'T', ' ') : '—'}">2026-12-15 19:00</td>
+                    <td th:text="${s.capacity}">20</td>
+                    <td th:text="${s.bookedCount}">8</td>
+                    <td th:text="${s.remaining}">12</td>
+                    <td>
+                        <span th:text="${s.rate}">40%</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

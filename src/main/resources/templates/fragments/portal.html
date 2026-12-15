@@ -14,8 +14,8 @@
     <div class="container">
         <a class="navbar-brand" th:href="@{/portal/courses}">健身课程预约</a>
         <ul class="navbar-nav me-auto">
-            <li class="nav-item"><a class="nav-link active" th:href="@{/portal/courses}">课程浏览</a></li>
-            <li class="nav-item"><span class="nav-link disabled">我的预约（待开发）</span></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/portal/courses}">课程浏览</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/portal/reservations}">我的预约</a></li>
         </ul>
         <div class="d-flex align-items-center gap-3">
             <span class="text-white-50 small" sec:authentication="name">student01</span>

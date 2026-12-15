@@ -50,6 +50,15 @@
                     <h6 class="text-muted">课程介绍</h6>
                     <p class="mb-0" style="white-space: pre-wrap;"
                        th:text="${course.intro} ?: '暂无介绍'">适合零基础学员的哈他瑜伽入门课程。</p>
+
+                    <div class="mt-4">
+                        <form th:if="${course.available}" method="post"
+                              th:action="@{/portal/reservations/reserve/{id}(id=${course.id})}">
+                            <button type="submit" class="btn btn-success">立即预约</button>
+                        </form>
+                        <button th:unless="${course.available}" type="button" class="btn btn-secondary" disabled
+                                th:text="${course.stateText == '已满' ? '名额已满' : '不可预约'}">名额已满</button>
+                    </div>
                 </div>
             </div>
         </div>

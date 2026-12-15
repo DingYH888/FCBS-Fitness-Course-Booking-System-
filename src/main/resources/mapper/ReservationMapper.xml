@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yuhao.fitness.mapper.ReservationMapper">
+
+    <select id="countActiveByUserAndCourse" resultType="int">
+        SELECT COUNT(*)
+        FROM reservation
+        WHERE user_id = #{userId}
+          AND active_course_id = #{courseId}
+    </select>
+
+    <!-- 时间冲突：目标区间 [start, end) 与已有有效预约区间相交，走 idx_user_active -->
+    <select id="selectConflictList" resultType="java.lang.String">
+        SELECT c.name
+        FROM reservation r
+        INNER JOIN course c ON c.id = r.course_id
+        WHERE r.user_id = #{userId}
+          AND r.active_course_id IS NOT NULL
+          AND #{startTime} &lt; c.end_time
+          AND c.start_time &lt; #{endTime}
+        ORDER BY c.start_time
+    </select>
+
+    <!-- 后台/前台共用列：附带 active_course_id 与课程状态，供业务层推导状态文案 -->
+    <sql id="reservationColumns">
+        SELECT r.id,
+               r.course_id,
+               c.name AS course_name,
+               co.name AS coach_name,
+               c.start_time,
+               c.end_time,
+               r.reserve_time,
+               r.cancel_time,
+               r.active_course_id,
+               c.status AS course_status
+        FROM reservation r
+        INNER JOIN course c ON c.id = r.course_id
+        INNER JOIN coach co ON co.id = c.coach_id
+    </sql>
+
+    <select id="selectMyPage" resultType="com.yuhao.fitness.vo.ReservationVO">
+        <include refid="reservationColumns"/>
+        WHERE r.user_id = #{userId}
+        ORDER BY r.reserve_time DESC, r.id DESC
+    </select>
+
+    <select id="selectAllPage" resultType="com.yuhao.fitness.vo.ReservationVO">
+        SELECT r.id,
+               r.course_id,
+               c.name AS course_name,
+               co.name AS coach_name,
+               u.real_name AS user_real_name,
+               c.start_time,
+               c.end_time,
+               r.reserve_time,
+               r.cancel_time,
+               r.active_course_id,
+               c.status AS course_status
+        FROM reservation r
+        INNER JOIN course c ON c.id = r.course_id
+        INNER JOIN coach co ON co.id = c.coach_id
+        INNER JOIN sys_user u ON u.id = r.user_id
+        <where>
+            <if test="courseId != null">
+                AND r.course_id = #{courseId}
+            </if>
+        </where>
+        ORDER BY r.reserve_time DESC, r.id DESC
+    </select>
+
+    <!-- 一条聚合 SQL 完成分组统计：有效预约数、剩余名额、整数百分比 -->
+    <select id="selectStatistic" resultType="com.yuhao.fitness.vo.ReservationStatVO">
+        SELECT c.id AS course_id,
+               c.name AS course_name,
+               co.name AS coach_name,
+               c.start_time,
+               c.capacity,
+               COUNT(r.id) AS booked_count,
+               (c.capacity - COUNT(r.id)) AS remaining,
+               CONCAT(ROUND(COUNT(r.id) * 100 / c.capacity), '%') AS rate
+        FROM course c
+        INNER JOIN coach co ON co.id = c.coach_id
+        LEFT JOIN reservation r ON r.course_id = c.id AND r.active_course_id IS NOT NULL
+        <where>
+            <if test="courseId != null">
+                AND c.id = #{courseId}
+            </if>
+        </where>
+        GROUP BY c.id, c.name, co.name, c.start_time, c.capacity
+        ORDER BY c.start_time DESC, c.id DESC
+    </select>
+
+    <select id="selectCourseOptions" resultType="com.yuhao.fitness.vo.CourseOptionVO">
+        SELECT id, name
+        FROM course
+        ORDER BY id
+    </select>
+
+</mapper>
