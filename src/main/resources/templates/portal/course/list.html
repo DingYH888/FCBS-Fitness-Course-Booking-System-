@@ -1,93 +1,106 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/portal :: head('课程浏览')}"></head>
-<body class="bg-light">
-<nav th:replace="~{fragments/portal :: navbar}"></nav>
+<head th:replace="~{fragments/layout :: head('健身课程')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: portalNav('courses')}"></div>
 
-<div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="mb-0">课程浏览</h5>
-        <span class="text-muted small">
-            共 <span th:text="${page.total}">0</span> 门课程
-        </span>
+<main class="container py-4 flex-grow-1"
+      th:with="baseUrl=${keyword != null and !keyword.isEmpty()
+                         ? '/portal/courses?keyword=' + #uris.escapeQueryParam(keyword)
+                         : '/portal/courses'}">
+
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+        <div>
+            <h1 class="h3 fw-bold mb-1">健身课程</h1>
+            <p class="text-secondary small mb-0">共 <span th:text="${page.total}">0</span> 门课程</p>
+        </div>
     </div>
 
-    <div class="card shadow-sm mb-3">
-        <div class="card-body py-3">
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
             <form class="row g-2 align-items-end" method="get" th:action="@{/portal/courses}">
-                <div class="col-md-6">
-                    <label class="form-label small text-muted" for="keyword">课程名称</label>
+                <div class="col-12 col-md-6">
+                    <label class="form-label small text-secondary" for="keyword">课程名称</label>
                     <input type="text" class="form-control" id="keyword" name="keyword"
                            th:value="${keyword}" placeholder="输入课程名称搜索">
                 </div>
-                <div class="col-md-6">
-                    <button type="submit" class="btn btn-primary">搜索</button>
+                <div class="col-12 col-md-6 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4">搜索</button>
                     <a class="btn btn-outline-secondary" th:href="@{/portal/courses}">重置</a>
                 </div>
             </form>
         </div>
     </div>
 
-    <div th:if="${page.records.empty}" class="text-center text-muted py-5 border rounded bg-white">
-        暂无可预约的课程
+    <div th:if="${page.records.empty}"
+         class="text-center text-secondary py-5 bg-white border rounded-3">
+        暂无符合条件的课程
     </div>
 
-    <div class="row g-3">
-        <div class="col-md-6 col-lg-4" th:each="c : ${page.records}">
-            <div class="card h-100 shadow-sm">
-                <div class="bg-secondary-subtle d-flex align-items-center justify-content-center"
-                     style="height:160px;">
+    <div class="row g-4" th:unless="${page.records.empty}">
+        <div class="col-12 col-md-6 col-lg-4" th:each="c : ${page.records}">
+            <div class="card h-100 shadow-sm d-flex flex-column">
+                <div class="bg-secondary-subtle d-flex align-items-center justify-content-center flex-shrink-0 rounded-top"
+                     style="height:160px; overflow:hidden;">
                     <img th:if="${c.image != null and !c.image.isEmpty()}" th:src="@{${c.image}}"
-                         alt="课程配图" class="w-100 h-100" style="object-fit:cover;"
-                         onerror="this.style.display='none'">
+                         alt="课程配图" class="w-100 h-100" style="object-fit:cover;">
                     <span th:unless="${c.image != null and !c.image.isEmpty()}"
-                          class="text-muted small">暂无配图</span>
+                          class="text-secondary small">暂无配图</span>
                 </div>
-                <div class="card-body">
-                    <h6 class="card-title mb-1" th:text="${c.name}">瑜伽基础课</h6>
-                    <div class="small text-muted mb-2">
+
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <h2 class="h5 mb-0" th:text="${c.name}">瑜伽基础课</h2>
+                        <span class="badge flex-shrink-0"
+                              th:classappend="${c.stateText == '可预约'
+                                               ? 'text-bg-success'
+                                               : (c.stateText == '已满' ? 'text-bg-danger' : 'text-bg-secondary')}"
+                              th:text="${c.stateText}">可预约</span>
+                    </div>
+
+                    <div class="small text-secondary mb-2">
                         <span th:text="${c.coachName}">王老师</span>
                         <span th:if="${c.coachTitle != null and !c.coachTitle.isEmpty()}"
-                              th:text="'· ' + ${c.coachTitle}">· 高级瑜伽教练</span>
+                              th:text="|· ${c.coachTitle}|">· 高级瑜伽教练</span>
                     </div>
-                    <div class="small text-muted">
-                        <div th:text="${c.startTime != null ? #strings.substring(#strings.replace(c.startTime.toString(), 'T', ' '), 0, 16) : '—'}">2026-12-15 19:00</div>
-                        <div th:text="${c.endTime != null ? '至 ' + #strings.substring(#strings.replace(c.endTime.toString(), 'T', ' '), 0, 16) : '—'}">至 2026-12-15 20:00</div>
+
+                    <div class="small text-secondary">
+                        <span th:text="${#temporals.format(c.startTime, 'yyyy-MM-dd HH:mm')}">2026-12-15 19:00</span>
+                        <span> ~ </span>
+                        <span th:text="${#temporals.format(c.endTime, 'HH:mm')}">20:00</span>
                     </div>
-                    <div class="d-flex justify-content-between align-items-center mt-3">
-                        <span class="badge"
-                              th:classappend="${c.stateText == '可预约' ? 'text-bg-success' : (c.stateText == '已满' ? 'text-bg-danger' : 'text-bg-secondary')}"
-                              th:text="${c.stateText}">可预约</span>
-                        <span class="small text-muted">
-                            已约 <span th:text="${c.capacityText}">1/20</span>
-                        </span>
+
+                    <div class="mt-auto pt-3"
+                         th:with="percent=${c.capacity != null and c.capacity > 0
+                                           ? (c.bookedCount * 100 / c.capacity) : 0}">
+                        <div class="d-flex justify-content-between align-items-center small text-secondary mb-1">
+                            <span>名额</span>
+                            <span th:text="${c.capacityText}">8/20</span>
+                        </div>
+                        <div class="progress" role="progressbar" style="height:8px;"
+                             th:attr="aria-valuenow=${percent}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar"
+                                 th:classappend="${c.stateText == '已满'
+                                                  ? 'bg-danger'
+                                                  : (c.stateText == '已结束' ? 'bg-secondary' : 'bg-success')}"
+                                 th:style="|width:${percent}%|"></div>
+                        </div>
                     </div>
                 </div>
-                <div class="card-footer bg-white border-0 pt-0">
-                    <a class="btn btn-sm btn-outline-primary w-100"
+
+                <div class="card-footer bg-white border-0 pt-0 pb-3 px-3">
+                    <a class="btn btn-outline-primary w-100"
                        th:href="@{/portal/courses/{id}(id=${c.id})}">查看详情</a>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="d-flex justify-content-between align-items-center mt-4" th:if="${page.pages > 0}">
-        <div class="text-muted small">
-            第 <span th:text="${page.current}">1</span>/<span th:text="${page.pages}">1</span> 页
-        </div>
-        <ul class="pagination pagination-sm mb-0">
-            <li class="page-item" th:classappend="${page.current <= 1} ? 'disabled'">
-                <a class="page-link"
-                   th:href="@{/portal/courses(page=${page.current - 1}, size=${page.size}, keyword=${keyword})}">上一页</a>
-            </li>
-            <li class="page-item" th:classappend="${page.current >= page.pages} ? 'disabled'">
-                <a class="page-link"
-                   th:href="@{/portal/courses(page=${page.current + 1}, size=${page.size}, keyword=${keyword})}">下一页</a>
-            </li>
-        </ul>
+    <div class="mt-4">
+        <div th:replace="~{fragments/layout :: pagination(${page}, ${baseUrl})}"></div>
     </div>
-</div>
+</main>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

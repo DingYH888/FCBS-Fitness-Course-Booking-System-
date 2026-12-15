@@ -13,3 +13,4 @@ class HelloApplicationTest {
     void contextLoads() {
     }
 }
+// mvn spring-boot:run
