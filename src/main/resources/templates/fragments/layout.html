@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title th:text="${pageTitle} + ' · 健身课程预约管理系统'">健身课程预约管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        :root {
+            --bs-primary: #22c55e;
+            --bs-primary-rgb: 34, 197, 94;
+            --bs-body-bg: #f8fafc;
+            --bs-body-color: #1e293b;
+            --bs-border-radius: 12px;
+            --bs-link-color: #16a34a;
+            --bs-link-hover-color: #15803d;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background-color: var(--bs-body-bg);
+            color: var(--bs-body-color);
+        }
+
+        .btn-primary {
+            --bs-btn-bg: #22c55e;
+            --bs-btn-border-color: #22c55e;
+            --bs-btn-hover-bg: #16a34a;
+            --bs-btn-hover-border-color: #16a34a;
+            --bs-btn-active-bg: #15803d;
+            --bs-btn-active-border-color: #15803d;
+            --bs-btn-disabled-bg: #86efac;
+            --bs-btn-disabled-border-color: #86efac;
+        }
+
+        .btn-outline-primary {
+            --bs-btn-color: #16a34a;
+            --bs-btn-border-color: #22c55e;
+            --bs-btn-hover-bg: #22c55e;
+            --bs-btn-hover-border-color: #22c55e;
+            --bs-btn-active-bg: #16a34a;
+            --bs-btn-active-border-color: #16a34a;
+        }
+
+        .app-navbar {
+            background: linear-gradient(120deg, #0f172a 0%, #14532d 100%);
+        }
+
+        .app-navbar .navbar-brand {
+            letter-spacing: .08em;
+            font-weight: 700;
+        }
+
+        .app-navbar .nav-link {
+            color: rgba(255, 255, 255, .72);
+        }
+
+        .app-navbar .nav-link:hover,
+        .app-navbar .nav-link.active {
+            color: #fff;
+        }
+
+        .card {
+            border-color: #e2e8f0;
+            border-radius: var(--bs-border-radius);
+        }
+
+        .table > :not(caption) > * > * {
+            vertical-align: middle;
+        }
+
+        .table thead th {
+            background-color: #f1f5f9;
+            color: #475569;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .pagination {
+            --bs-pagination-color: #16a34a;
+            --bs-pagination-hover-color: #15803d;
+            --bs-pagination-active-bg: #22c55e;
+            --bs-pagination-active-border-color: #22c55e;
+        }
+
+        .auth-wrapper {
+            min-height: calc(100vh - 72px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2.5rem 1rem;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 430px;
+        }
+
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #22c55e, #15803d);
+            color: #fff;
+            font-weight: 700;
+            letter-spacing: .04em;
+        }
+
+        @media (max-width: 767.98px) {
+            .table-responsive {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .auth-wrapper {
+                min-height: calc(100vh - 64px);
+                padding: 1.5rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 前台顶部导航 -->
+<nav th:fragment="portalNav(active)" class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top shadow-sm">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/portal/courses}">FITNESS</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#portalNavbar"
+                aria-controls="portalNavbar" aria-expanded="false" aria-label="切换导航">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="portalNavbar">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${active == 'home'} ? 'active'" th:href="@{/}">首页</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${active == 'courses'} ? 'active'"
+                       th:href="@{/portal/courses}">课程</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${active == 'reservations'} ? 'active'"
+                       th:href="@{/portal/reservations}">我的预约</a>
+                </li>
+            </ul>
+            <div class="d-flex align-items-center gap-2">
+                <th:block sec:authorize="isAuthenticated()">
+                    <span class="text-white-50 small"
+                          th:text="${(#authentication.principal.sysUser.role == 'ADMIN' ? '管理员' : '学员') + ' ' + (#authentication.principal.realName ?: #authentication.principal.username)}">学员 张三</span>
+                    <form th:action="@{/logout}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-outline-light btn-sm">退出</button>
+                    </form>
+                </th:block>
+                <th:block sec:authorize="!isAuthenticated()">
+                    <a class="btn btn-outline-light btn-sm" th:href="@{/login}">登录</a>
+                    <a class="btn btn-light btn-sm text-success" th:href="@{/register}">注册</a>
+                </th:block>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- 后台顶部导航 -->
+<nav th:fragment="adminNav(active)" class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top shadow-sm">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/admin/coaches}">FITNESS 管理后台</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar"
+                aria-controls="adminNavbar" aria-expanded="false" aria-label="切换导航">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="adminNavbar">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${active == 'coaches'} ? 'active'"
+                       th:href="@{/admin/coaches}">教练管理</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${active == 'courses'} ? 'active'"
+                       th:href="@{/admin/courses}">课程管理</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${active == 'reservations'} ? 'active'"
+                       th:href="@{/admin/reservations}">预约管理</a>
+                </li>
+            </ul>
+            <div class="d-flex align-items-center gap-2">
+                <span class="text-white-50 small"
+                      th:text="${'管理员 ' + (#authentication.principal.realName ?: #authentication.principal.username)}">管理员 admin</span>
+                <form th:action="@{/logout}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-outline-light btn-sm">退出</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- 全局消息提示，2 秒后自动淡出 -->
+<div th:fragment="messages">
+    <div th:if="${success}" class="alert alert-success auto-dismiss" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger auto-dismiss" th:text="${error}"></div>
+    <div th:if="${param.error}" class="alert alert-danger auto-dismiss">用户名或密码错误</div>
+    <div th:if="${param.logout}" class="alert alert-success auto-dismiss">已安全退出</div>
+    <script>
+        setTimeout(function () {
+            document.querySelectorAll('.auto-dismiss').forEach(function (el) {
+                el.style.transition = 'opacity .4s ease';
+                el.style.opacity = '0';
+                setTimeout(function () {
+                    el.remove();
+                }, 400);
+            });
+        }, 2000);
+    </script>
+</div>
+
+<!-- 统一分页组件：page 为 PageResult，baseUrl 为基础地址（可自带查询参数） -->
+<nav th:fragment="pagination(page, baseUrl)" th:if="${page != null and page.pages > 0}" aria-label="分页">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+        <span class="text-secondary small">
+            第 <strong th:text="${page.current}">1</strong> 页，共 <strong th:text="${page.total}">0</strong> 条
+        </span>
+        <ul class="pagination pagination-sm mb-0"
+            th:with="total=${page.pages},
+                     start=${total le 5 ? 1 : (page.current lt 3 ? 1 : (page.current gt total - 2 ? total - 4 : page.current - 2))},
+                     end=${total le 5 ? total : start + 4},
+                     sep=${#strings.contains(baseUrl ?: '', '?') ? '&amp;' : '?'}">
+            <li class="page-item" th:classappend="${page.current le 1} ? 'disabled'">
+                <a class="page-link"
+                   th:href="${page.current le 1 ? '#' : baseUrl + sep + 'page=' + (page.current - 1) + '&amp;size=' + page.size}">上一页</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(start, end)}"
+                th:classappend="${i == page.current} ? 'active'">
+                <a class="page-link" th:href="${baseUrl + sep + 'page=' + i + '&amp;size=' + page.size}"
+                   th:text="${i}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${page.current ge total} ? 'disabled'">
+                <a class="page-link"
+                   th:href="${page.current ge total ? '#' : baseUrl + sep + 'page=' + (page.current + 1) + '&amp;size=' + page.size}">下一页</a>
+            </li>
+        </ul>
+    </div>
+</nav>
+
+<footer th:fragment="footer" class="text-center text-secondary small py-4">
+    © 2026 FITNESS · 健身课程预约管理系统
+</footer>
+
+</body>
+</html>
