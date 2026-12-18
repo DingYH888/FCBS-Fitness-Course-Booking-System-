@@ -8,7 +8,7 @@
 <main class="container py-4 flex-grow-1">
     <a class="btn btn-outline-secondary btn-sm mb-3" th:href="@{/portal/courses}">← 返回课程列表</a>
 
-    <div class="card shadow-sm border-0 mb-4">
+    <div class="card border-0 mb-4">
         <div class="card-body p-4">
             <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
                 <h1 class="h3 fw-bold mb-0 detail-title" th:text="${course.name}">瑜伽基础课</h1>
@@ -67,7 +67,7 @@
         </div>
     </div>
 
-    <div class="card shadow-sm border-0 mb-4">
+    <div class="card border-0 mb-4">
         <div class="card-body p-4">
             <h2 class="h5 mb-3">课程介绍</h2>
             <p class="mb-0 detail-intro" style="white-space: pre-wrap;"
@@ -75,7 +75,7 @@
         </div>
     </div>
 
-    <div class="card shadow-sm border-0">
+    <div class="card border-0">
         <div class="card-body p-4">
             <div th:if="${myReservation != null}"
                  class="alert alert-info d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">

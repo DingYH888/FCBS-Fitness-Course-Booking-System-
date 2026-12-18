@@ -39,7 +39,7 @@
 
     <div class="row g-4" th:unless="${page.records.empty}">
         <div class="col-12 col-md-6 col-lg-4" th:each="c : ${page.records}">
-            <div class="card course-card h-100 shadow-sm d-flex flex-column">
+            <div class="card course-card h-100 d-flex flex-column">
                 <div class="course-cover img-fallback d-flex align-items-center justify-content-center">
                     <img th:if="${c.image != null and !c.image.isEmpty()}" th:src="@{${c.image}}"
                          alt="课程配图">

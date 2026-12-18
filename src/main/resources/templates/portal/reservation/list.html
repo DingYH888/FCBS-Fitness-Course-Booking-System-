@@ -34,7 +34,7 @@
     <div th:replace="~{fragments/layout :: messages}"></div>
     <div th:if="${param.success}" class="alert alert-success auto-dismiss" th:text="${param.success[0]}">预约成功</div>
 
-    <div class="card table-card border-0">
+    <div class="card table-card record-card">
         <div class="table-responsive">
             <table class="table data-table table-hover align-middle mb-0">
                 <thead>
@@ -53,14 +53,15 @@
                     <td colspan="7" class="text-center text-secondary py-5">
                         当前筛选条件下暂无预约记录，去 <a th:href="@{/portal/courses}">看看课程</a>
                     </td>
-                </tr>                <tr th:each="r, rStat : ${page.records}" th:attr="data-state=${r.stateText}">
+                </tr>
+                <tr th:each="r, rStat : ${page.records}" th:attr="data-state=${r.stateText}">
                     <td class="text-secondary" th:text="${rStat.count}">1</td>
                     <td class="fw-semibold" th:text="${r.courseName}">瑜伽基础课</td>
                     <td th:text="${r.coachName}">王老师</td>
-                    <td class="small">
-                        <div th:text="${#temporals.format(r.startTime, 'yyyy-MM-dd HH:mm')}">2026-12-15 19:00</div>
-                        <div class="text-secondary"
-                             th:text="|至 ${#temporals.format(r.endTime, 'HH:mm')}|">至 20:00</div>
+                    <td>
+                        <span th:text="${#temporals.format(r.startTime, 'yyyy-MM-dd HH:mm')}">2026-12-15 19:00</span>
+                        <span class="text-secondary"
+                              th:text="| ~ ${#temporals.format(r.endTime, 'HH:mm')}|"> ~ 20:00</span>
                     </td>
                     <td class="small text-secondary"
                         th:text="${#temporals.format(r.reserveTime, 'yyyy-MM-dd HH:mm')}">2026-12-13 10:00</td>
