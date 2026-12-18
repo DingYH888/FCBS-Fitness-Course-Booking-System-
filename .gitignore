@@ -50,3 +50,5 @@ src/main/resources/static/upload/**/*.jpeg
 src/main/resources/static/upload/**/*.png
 src/main/resources/static/upload/**/*.gif
 src/main/resources/static/upload/**/*.webp
+docs/测试用例与答辩脚本.md
+docs/前端专项优化说明.md

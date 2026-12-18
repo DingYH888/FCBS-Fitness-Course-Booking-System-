@@ -27,16 +27,17 @@ public class PortalReservationController {
 
     private final ReservationService reservationService;
 
-    /** 我的预约列表 */
+    /** 我的预约列表，可按状态筛选（reserved/completed/cancelled） */
     @GetMapping({"", "/"})
     public String list(@RequestParam(defaultValue = "1") long page,
                        @RequestParam(defaultValue = "10") long size,
+                       @RequestParam(required = false) String status,
                        @AuthenticationPrincipal LoginUser loginUser,
                        Model model) {
         long safeSize = size < 1 ? DEFAULT_SIZE : Math.min(size, MAX_SIZE);
         long safePage = Math.max(page, 1);
         model.addAttribute("page",
-                reservationService.pageMyReservations(loginUser.getUserId(), safePage, safeSize));
+                reservationService.pageMyReservations(loginUser.getUserId(), status, safePage, safeSize));
         return "portal/reservation/list";
     }
 

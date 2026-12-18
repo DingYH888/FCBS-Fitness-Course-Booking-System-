@@ -11,7 +11,7 @@
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-body p-4">
             <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
-                <h1 class="h3 fw-bold mb-0" th:text="${course.name}">瑜伽基础课</h1>
+                <h1 class="h3 fw-bold mb-0 detail-title" th:text="${course.name}">瑜伽基础课</h1>
                 <span class="badge fs-6"
                       th:classappend="${course.stateText == '可预约'
                                        ? 'text-bg-success'
@@ -21,18 +21,16 @@
 
             <div class="row g-4">
                 <div class="col-12 col-lg-5">
-                    <div class="bg-secondary-subtle rounded-4 d-flex align-items-center justify-content-center"
-                         style="min-height:300px; overflow:hidden;">
+                    <div class="detail-cover img-fallback d-flex align-items-center justify-content-center">
                         <img th:if="${course.image != null and !course.image.isEmpty()}"
-                             th:src="@{${course.image}}" alt="课程配图"
-                             class="w-100 h-100" style="object-fit:cover; min-height:300px;">
+                             th:src="@{${course.image}}" alt="课程配图">
                         <span th:unless="${course.image != null and !course.image.isEmpty()}"
                               class="text-secondary">暂无配图</span>
                     </div>
                 </div>
 
                 <div class="col-12 col-lg-7">
-                    <dl class="row mb-0">
+                    <dl class="row mb-0 detail-dl">
                         <dt class="col-sm-3 text-secondary fw-normal">教练</dt>
                         <dd class="col-sm-9 mb-3">
                             <span th:text="${course.coachName}">王老师</span>
@@ -72,7 +70,7 @@
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-body p-4">
             <h2 class="h5 mb-3">课程介绍</h2>
-            <p class="mb-0 text-secondary" style="white-space: pre-wrap;"
+            <p class="mb-0 detail-intro" style="white-space: pre-wrap;"
                th:text="${course.intro} ?: '暂无介绍'">适合零基础学员的哈他瑜伽入门课程。</p>
         </div>
     </div>
@@ -89,10 +87,10 @@
                         预约时间：2026-12-15 10:00
                     </div>
                 </div>
-                <form th:if="${myReservation.canCancel}" method="post" class="m-0" data-submit-once
-                      th:action="@{/portal/reservations/cancel/{id}(id=${myReservation.id})}">
-                    <button type="submit" class="btn btn-outline-danger"
-                            onclick="return confirm('确定要取消该预约吗？');">取消预约</button>
+                <form th:if="${myReservation.canCancel}" method="post" class="m-0"
+                      th:action="@{/portal/reservations/cancel/{id}(id=${myReservation.id})}"
+                      data-confirm="确定要取消该预约吗？">
+                    <button type="submit" class="btn btn-outline-danger">取消预约</button>
                 </form>
             </div>
 
@@ -101,10 +99,10 @@
                         th:text="${course.stateText == '已满' ? '名额已满' : '课程已结束'}">名额已满</button>
 
                 <form th:if="${course.available}" sec:authorize="isAuthenticated()"
-                      method="post" class="m-0" data-submit-once
-                      th:action="@{/portal/reservations/reserve/{id}(id=${course.id})}">
-                    <button type="submit" class="btn btn-primary px-4"
-                            onclick="return confirm('确定要预约该课程吗？');">立即预约</button>
+                      method="post" class="m-0"
+                      th:action="@{/portal/reservations/reserve/{id}(id=${course.id})}"
+                      data-confirm="确定要预约该课程吗？">
+                    <button type="submit" class="btn btn-primary px-4">立即预约</button>
                 </form>
 
                 <a th:if="${course.available}" sec:authorize="!isAuthenticated()"
@@ -115,22 +113,5 @@
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
-
-<script>
-    // POST 操作防重复提交：提交后立即禁用按钮
-    document.querySelectorAll('form[data-submit-once]').forEach(function (form) {
-        form.addEventListener('submit', function () {
-            if (form.dataset.submitting === '1') {
-                return;
-            }
-            form.dataset.submitting = '1';
-            var button = form.querySelector('button[type="submit"]');
-            if (button) {
-                button.disabled = true;
-                button.textContent = '处理中…';
-            }
-        });
-    });
-</script>
 </body>
 </html>

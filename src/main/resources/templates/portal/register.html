@@ -20,7 +20,7 @@
                     <label class="form-label" for="username">用户名</label>
                     <input type="text" id="username" class="form-control" th:field="*{username}"
                            th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'"
-                           placeholder="3-20 位字符">
+                           placeholder="3-20 位字符" autocomplete="username">
                     <span class="text-danger small" th:errors="*{username}"></span>
                 </div>
 
@@ -28,7 +28,7 @@
                     <label class="form-label" for="password">密码</label>
                     <input type="password" id="password" class="form-control" th:field="*{password}"
                            th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
-                           placeholder="6-20 位字符">
+                           placeholder="6-20 位字符" autocomplete="new-password">
                     <span class="text-danger small" th:errors="*{password}"></span>
                 </div>
 
@@ -36,7 +36,7 @@
                     <label class="form-label" for="confirmPassword">确认密码</label>
                     <input type="password" id="confirmPassword" class="form-control" th:field="*{confirmPassword}"
                            th:classappend="${#fields.hasErrors('confirmPassword') or #fields.hasErrors('passwordMatch')} ? 'is-invalid'"
-                           placeholder="请再次输入密码">
+                           placeholder="请再次输入密码" autocomplete="new-password">
                     <span class="text-danger small" th:errors="*{confirmPassword}"></span>
                     <span class="text-danger small d-block" th:if="${#fields.hasErrors('passwordMatch')}"
                           th:errors="*{passwordMatch}"></span>
@@ -54,7 +54,7 @@
                     <label class="form-label" for="phone">手机号</label>
                     <input type="text" id="phone" class="form-control" th:field="*{phone}"
                            th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'"
-                           placeholder="11 位手机号">
+                           placeholder="11 位手机号" inputmode="numeric" autocomplete="tel">
                     <span class="text-danger small" th:errors="*{phone}"></span>
                 </div>
 

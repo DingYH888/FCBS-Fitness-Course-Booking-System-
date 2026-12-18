@@ -44,7 +44,26 @@
     <select id="selectMyPage" resultType="com.yuhao.fitness.vo.ReservationVO">
         <include refid="reservationColumns"/>
         WHERE r.user_id = #{userId}
+        <if test="status == 'reserved'">
+            AND r.active_course_id IS NOT NULL
+            AND c.end_time &gt;= NOW()
+        </if>
+        <if test="status == 'completed'">
+            AND r.active_course_id IS NOT NULL
+            AND c.end_time &lt; NOW()
+        </if>
+        <if test="status == 'cancelled'">
+            AND r.active_course_id IS NULL
+        </if>
         ORDER BY r.reserve_time DESC, r.id DESC
+    </select>
+
+    <!-- 课程详情页：当前用户对该课程的有效预约（已取消记录不返回） -->
+    <select id="selectMyActiveByUserAndCourse" resultType="com.yuhao.fitness.vo.ReservationVO">
+        <include refid="reservationColumns"/>
+        WHERE r.user_id = #{userId}
+          AND r.active_course_id = #{courseId}
+        LIMIT 1
     </select>
 
     <select id="selectAllPage" resultType="com.yuhao.fitness.vo.ReservationVO">

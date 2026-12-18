@@ -10,22 +10,23 @@
             <div class="text-center mb-4">
                 <span class="brand-mark">FIT</span>
                 <h1 class="h4 fw-bold mt-3 mb-1">健身课程预约管理系统</h1>
-                <p class="text-secondary small mb-0">登录后可浏览课程并预约</p>
+                <p class="text-secondary small mb-0">登录后可预约课程并管理个人预约</p>
             </div>
 
             <div th:replace="~{fragments/layout :: messages}"></div>
             <div th:if="${param.registered}" class="alert alert-success py-2">注册成功，请使用新账号登录</div>
 
-            <form th:action="@{/login}" method="post">
+            <form id="loginForm" th:action="@{/login}" method="post" autocomplete="off">
                 <div class="mb-3">
                     <label class="form-label" for="username">用户名</label>
                     <input type="text" id="username" name="username" class="form-control"
-                           placeholder="请输入用户名" required autofocus>
+                           placeholder="请输入用户名" autocomplete="off"
+                           autocapitalize="off" spellcheck="false" required autofocus>
                 </div>
-                <div class="mb-3">
+                <div class="mb-4">
                     <label class="form-label" for="password">密码</label>
                     <input type="password" id="password" name="password" class="form-control"
-                           placeholder="请输入密码" required>
+                           placeholder="请输入密码" autocomplete="off" required>
                 </div>
                 <button type="submit" class="btn btn-primary w-100 py-2">登录</button>
             </form>
@@ -38,5 +39,51 @@
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script>
+    // 浏览器可能把上次保存的账号密码自动填进登录表单，这里在用户操作前清空，
+    // 保证首次打开登录页始终为空白；用户一旦开始输入则不再干预。
+    (function () {
+        var form = document.getElementById('loginForm');
+        var username = document.getElementById('username');
+        var password = document.getElementById('password');
+        if (!form || !username || !password) {
+            return;
+        }
+        var userTouched = false;
+        ['keydown', 'paste', 'pointerdown'].forEach(function (type) {
+            form.addEventListener(type, function () {
+                userTouched = true;
+            }, true);
+        });
+
+        function clearBrowserAutofill() {
+            if (userTouched) {
+                return;
+            }
+            if (username.value) {
+                username.value = '';
+            }
+            if (password.value) {
+                password.value = '';
+            }
+        }
+
+        // 自动填充可能晚于 DOMContentLoaded，多次检查覆盖不同浏览器时序
+        [0, 120, 300, 600, 1000, 1500, 2500].forEach(function (delay) {
+            setTimeout(clearBrowserAutofill, delay);
+        });
+
+        // 从其他标签页切回时，浏览器也可能再次触发自动填充
+        window.addEventListener('focus', function () {
+            setTimeout(clearBrowserAutofill, 50);
+        });
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) {
+                setTimeout(clearBrowserAutofill, 50);
+            }
+        });
+    })();
+</script>
 </body>
 </html>

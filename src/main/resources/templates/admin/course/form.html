@@ -5,7 +5,7 @@
 <div th:replace="~{fragments/layout :: adminNav('courses')}"></div>
 
 <main class="container py-4 flex-grow-1">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div class="page-head">
         <h1 class="h4 fw-bold mb-0" th:text="${editing ? '编辑课程' : '新增课程'}">新增课程</h1>
         <a class="btn btn-outline-secondary" th:href="@{/admin/courses}">返回列表</a>
     </div>
@@ -112,7 +112,7 @@
                         <span class="text-danger small" th:errors="*{intro}"></span>
                     </div>
 
-                    <div class="col-12 d-flex gap-2">
+                    <div class="col-12 form-actions">
                         <button type="submit" class="btn btn-primary px-4">保存</button>
                         <button type="button" class="btn btn-outline-secondary px-4"
                                 onclick="history.back()">取消</button>
@@ -137,11 +137,11 @@
         uploadBtn.addEventListener('click', function () {
             var file = fileInput.files && fileInput.files[0];
             if (!file) {
-                alert('请先选择配图文件');
+                showAppToast('请先选择配图文件', 'warning');
                 return;
             }
             if (file.size > 2 * 1024 * 1024) {
-                alert('课程配图大小不能超过 2MB');
+                showAppToast('课程配图大小不能超过 2MB', 'warning');
                 return;
             }
             var data = new FormData();
@@ -157,11 +157,12 @@
                         imageInput.value = json.data.url;
                         preview.src = json.data.url;
                         preview.classList.remove('d-none');
+                        showAppToast('配图上传成功');
                     } else {
-                        alert(json.message || '上传失败');
+                        showAppToast(json.message || '上传失败', 'danger');
                     }
                 })
-                .catch(function () { alert('上传失败，请重试'); })
+                .catch(function () { showAppToast('上传失败，请重试', 'danger'); })
                 .finally(function () {
                     uploadBtn.disabled = false;
                     uploadBtn.textContent = '上传配图';

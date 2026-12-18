@@ -31,8 +31,14 @@ public interface ReservationMapper extends BaseMapper<Reservation> {
                                     @Param("startTime") LocalDateTime startTime,
                                     @Param("endTime") LocalDateTime endTime);
 
-    /** 我的预约分页：关联课程与教练，带出 active_course_id 与课程状态供业务层推导 */
-    IPage<ReservationVO> selectMyPage(IPage<ReservationVO> page, @Param("userId") Long userId);
+    /** 我的预约分页：关联课程与教练，带出 active_course_id 与课程状态供业务层推导；status 支持服务端筛选 */
+    IPage<ReservationVO> selectMyPage(IPage<ReservationVO> page,
+                                      @Param("userId") Long userId,
+                                      @Param("status") String status);
+
+    /** 查询当前用户对指定课程的有效预约，用于课程详情页展示“已预约”提示 */
+    ReservationVO selectMyActiveByUserAndCourse(@Param("userId") Long userId,
+                                                @Param("courseId") Long courseId);
 
     /** 后台全部预约分页：关联课程、教练与学员 */
     IPage<ReservationVO> selectAllPage(IPage<ReservationVO> page, @Param("courseId") Long courseId);

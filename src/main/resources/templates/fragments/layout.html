@@ -4,13 +4,27 @@
 <head th:fragment="head(pageTitle)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14532d">
     <meta name="_csrf" th:content="${_csrf.token}">
     <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title th:text="${pageTitle} + ' · 健身课程预约管理系统'">健身课程预约管理系统</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <style>
+        /* ============ 设计变量：颜色 / 圆角 / 阴影 ============ */
         :root {
+            --brand-50: #f0fdf4;
+            --brand-100: #dcfce7;
+            --brand-200: #bbf7d0;
+            --brand-500: #22c55e;
+            --brand-600: #16a34a;
+            --brand-700: #15803d;
+            --ink-900: #0f172a;
+            --ink-700: #334155;
+            --ink-500: #64748b;
+            --line: #e2e8f0;
+            --surface: #f8fafc;
+
             --bs-primary: #22c55e;
             --bs-primary-rgb: 34, 197, 94;
             --bs-body-bg: #f8fafc;
@@ -22,32 +36,64 @@
 
         body {
             font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-            background-color: var(--bs-body-bg);
-            color: var(--bs-body-color);
+            background: var(--surface);
+            color: var(--ink-900);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        main.container {
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        /* ============ 按钮 ============ */
+        .btn {
+            --bs-btn-font-weight: 600;
+            --bs-btn-border-radius: 10px;
+            padding: .5rem 1rem;
+            transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease;
+        }
+
+        .btn-sm {
+            --bs-btn-padding-y: .32rem;
+            --bs-btn-padding-x: .7rem;
+            --bs-btn-font-size: .8125rem;
+            --bs-btn-border-radius: 8px;
         }
 
         .btn-primary {
-            --bs-btn-bg: #22c55e;
-            --bs-btn-border-color: #22c55e;
-            --bs-btn-hover-bg: #16a34a;
-            --bs-btn-hover-border-color: #16a34a;
-            --bs-btn-active-bg: #15803d;
-            --bs-btn-active-border-color: #15803d;
+            --bs-btn-bg: var(--brand-500);
+            --bs-btn-border-color: var(--brand-500);
+            --bs-btn-hover-bg: var(--brand-600);
+            --bs-btn-hover-border-color: var(--brand-600);
+            --bs-btn-active-bg: var(--brand-700);
+            --bs-btn-active-border-color: var(--brand-700);
             --bs-btn-disabled-bg: #86efac;
             --bs-btn-disabled-border-color: #86efac;
         }
 
         .btn-outline-primary {
-            --bs-btn-color: #16a34a;
-            --bs-btn-border-color: #22c55e;
-            --bs-btn-hover-bg: #22c55e;
-            --bs-btn-hover-border-color: #22c55e;
-            --bs-btn-active-bg: #16a34a;
-            --bs-btn-active-border-color: #16a34a;
+            --bs-btn-color: var(--brand-600);
+            --bs-btn-border-color: var(--brand-500);
+            --bs-btn-hover-bg: var(--brand-500);
+            --bs-btn-hover-border-color: var(--brand-500);
+            --bs-btn-active-bg: var(--brand-600);
+            --bs-btn-active-border-color: var(--brand-600);
         }
 
+        .btn:focus-visible {
+            box-shadow: 0 0 0 .2rem rgba(34, 197, 94, .25);
+        }
+
+        /* ============ 顶部导航 ============ */
         .app-navbar {
             background: linear-gradient(120deg, #0f172a 0%, #14532d 100%);
+            min-height: 64px;
+        }
+
+        .app-navbar .container {
+            max-width: 1200px;
         }
 
         .app-navbar .navbar-brand {
@@ -57,47 +103,432 @@
 
         .app-navbar .nav-link {
             color: rgba(255, 255, 255, .72);
+            padding: .5rem .85rem;
+            border-radius: 8px;
+            transition: color .16s ease, background-color .16s ease;
         }
 
-        .app-navbar .nav-link:hover,
+        .app-navbar .nav-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, .06);
+        }
+
         .app-navbar .nav-link.active {
             color: #fff;
-        }
-
-        .card {
-            border-color: #e2e8f0;
-            border-radius: var(--bs-border-radius);
-        }
-
-        .table > :not(caption) > * > * {
-            vertical-align: middle;
-        }
-
-        .table thead th {
-            background-color: #f1f5f9;
-            color: #475569;
+            background: rgba(255, 255, 255, .10);
             font-weight: 600;
+        }
+
+        .app-navbar .navbar-text {
+            color: rgba(255, 255, 255, .65);
+        }
+
+        /* ============ 卡片 / 页面结构 ============ */
+        .card {
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, .045);
+        }
+
+        .page-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: .75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .page-head h1 {
+            margin-bottom: 0;
+            letter-spacing: -.01em;
+        }
+
+        .toolbar-card .card-body {
+            padding: 1rem 1.25rem;
+        }
+
+        .toolbar-card .form-label {
+            margin-bottom: .3rem;
+        }
+
+        .empty-state {
+            padding: 3rem 1.25rem;
+            text-align: center;
+            color: var(--ink-500);
+            background: #fff;
+            border: 1px dashed #cbd5e1;
+            border-radius: 14px;
+        }
+
+        .empty-state strong {
+            display: block;
+            margin-bottom: .25rem;
+            color: var(--ink-700);
+            font-size: 1rem;
+        }
+
+        /* ============ 表单 ============ */
+        .form-label {
+            margin-bottom: .4rem;
+            color: var(--ink-700);
+            font-size: .875rem;
+            font-weight: 600;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 42px;
+            border-color: #cbd5e1;
+            border-radius: 10px;
+            color: var(--ink-900);
+            background-color: #fff;
+        }
+
+        .form-control::placeholder {
+            color: #94a3b8;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--brand-500);
+            box-shadow: 0 0 0 .2rem rgba(34, 197, 94, .16);
+        }
+
+        .form-control[type="file"] {
+            padding-top: .45rem;
+        }
+
+        textarea.form-control {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .form-text {
+            color: var(--ink-500);
+            font-size: .78rem;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--brand-500);
+            border-color: var(--brand-500);
+        }
+
+        .form-check-input:focus {
+            border-color: var(--brand-200);
+            box-shadow: 0 0 0 .2rem rgba(34, 197, 94, .16);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: .75rem;
+            padding-top: .5rem;
+        }
+
+        /* ============ 表格 ============ */
+        .table-card {
+            overflow: hidden;
+        }
+
+        .data-table {
+            min-width: 760px;
+            margin-bottom: 0;
+        }
+
+        .data-table > :not(caption) > * > * {
+            padding: .8rem 1rem;
+            vertical-align: middle;
             white-space: nowrap;
         }
 
-        .pagination {
-            --bs-pagination-color: #16a34a;
-            --bs-pagination-hover-color: #15803d;
-            --bs-pagination-active-bg: #22c55e;
-            --bs-pagination-active-border-color: #22c55e;
+        .data-table thead th {
+            background: #f1f5f9;
+            color: #475569;
+            font-size: .8rem;
+            font-weight: 600;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--line);
         }
 
+        .data-table tbody td {
+            border-color: #eef2f7;
+            font-size: .9rem;
+        }
+
+        .data-table .cell-wrap {
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .table-actions {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: .35rem;
+        }
+
+        .table-actions form {
+            margin: 0;
+        }
+
+        .cell-note {
+            color: var(--ink-500);
+            font-size: .78rem;
+        }
+
+        /* ============ 徽标 ============ */
+        .badge {
+            padding: .42em .7em;
+            border-radius: 999px;
+            font-weight: 600;
+            letter-spacing: .01em;
+        }
+
+        /* ============ 课程卡片 ============ */
+        .course-card {
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+
+        .course-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 34px rgba(15, 23, 42, .10);
+        }
+
+        .course-cover {
+            position: relative;
+            height: 176px;
+            overflow: hidden;
+            border-radius: 13px 13px 0 0;
+            background: linear-gradient(135deg, #e2e8f0, #f1f5f9);
+        }
+
+        .course-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .course-title {
+            display: -webkit-box;
+            overflow: hidden;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            font-size: 1.05rem;
+            font-weight: 700;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        .course-meta {
+            color: var(--ink-500);
+            font-size: .82rem;
+        }
+
+        .course-footer {
+            margin-top: auto;
+            padding-top: 1rem;
+        }
+
+        /* 图片加载失败时的占位 */
+        .img-fallback {
+            position: relative;
+        }
+
+        .img-fallback::after {
+            content: "暂无配图";
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: #4ade80;
+            font-size: .8rem;
+            letter-spacing: .08em;
+            background: linear-gradient(135deg, #ecfdf5, #dcfce7);
+        }
+
+        .img-fallback.is-broken::after {
+            display: flex;
+        }
+
+        .img-fallback.is-broken img {
+            visibility: hidden;
+        }
+
+        /* ============ 课程详情 ============ */
+        .detail-title {
+            overflow-wrap: anywhere;
+        }
+
+        .detail-cover {
+            min-height: 320px;
+            overflow: hidden;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #e2e8f0, #f1f5f9);
+        }
+
+        .detail-cover img {
+            width: 100%;
+            height: 100%;
+            min-height: 320px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .detail-dl dt {
+            color: var(--ink-500);
+            font-weight: 500;
+        }
+
+        .detail-dl dd {
+            color: var(--ink-900);
+        }
+
+        .detail-intro {
+            color: var(--ink-700);
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        /* ============ 预约筛选 / 统计 ============ */
+        .filter-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+            margin-bottom: 1rem;
+        }
+
+        .filter-pills .nav-link {
+            padding: .38rem .95rem;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: #fff;
+            color: var(--ink-700);
+            font-size: .875rem;
+        }
+
+        .filter-pills .nav-link:hover {
+            border-color: var(--brand-200);
+            color: var(--brand-700);
+        }
+
+        .filter-pills .nav-link.active {
+            border-color: var(--brand-500);
+            background: var(--brand-500);
+            color: #fff;
+        }
+
+        .stat-card .card-body {
+            padding: 1.1rem 1.25rem;
+        }
+
+        .stat-label {
+            color: var(--ink-500);
+            font-size: .8rem;
+            margin-bottom: .3rem;
+        }
+
+        .stat-value {
+            font-size: 1.65rem;
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -.02em;
+        }
+
+        .progress {
+            background-color: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        /* ============ 提示 / 弹窗 ============ */
+        .alert {
+            display: flex;
+            align-items: flex-start;
+            gap: .5rem;
+            padding: .85rem 1rem;
+            border: 0;
+            border-radius: 12px;
+            font-size: .9rem;
+        }
+
+        .alert .btn-close {
+            margin-left: auto;
+            padding: .55rem;
+        }
+
+        .modal-content {
+            border: 0;
+            border-radius: 16px;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, .22);
+        }
+
+        .modal-header,
+        .modal-footer {
+            border-color: var(--line);
+            padding: 1rem 1.25rem;
+        }
+
+        .modal-body {
+            padding: 1.25rem;
+            color: var(--ink-700);
+        }
+
+        #appToast {
+            position: fixed;
+            top: 78px;
+            right: 1rem;
+            z-index: 1085;
+            display: flex;
+            flex-direction: column;
+            gap: .5rem;
+            width: min(360px, calc(100vw - 2rem));
+        }
+
+        #appToast .alert {
+            box-shadow: 0 12px 30px rgba(15, 23, 42, .16);
+            margin: 0;
+        }
+
+        /* ============ 分页 ============ */
+        .pagination {
+            gap: .25rem;
+            --bs-pagination-color: var(--brand-700);
+            --bs-pagination-hover-color: var(--brand-700);
+            --bs-pagination-active-bg: var(--brand-500);
+            --bs-pagination-active-border-color: var(--brand-500);
+        }
+
+        .page-link {
+            min-width: 34px;
+            border-radius: 8px;
+            border-color: var(--line);
+            text-align: center;
+        }
+
+        /* ============ 登录 / 注册 / 错误页 ============ */
         .auth-wrapper {
-            min-height: calc(100vh - 72px);
             display: flex;
             align-items: center;
             justify-content: center;
+            min-height: calc(100vh - 64px);
             padding: 2.5rem 1rem;
+            background:
+                radial-gradient(circle at 12% 12%, rgba(34, 197, 94, .10), transparent 42%),
+                radial-gradient(circle at 88% 82%, rgba(20, 83, 45, .08), transparent 40%);
         }
 
         .auth-card {
             width: 100%;
-            max-width: 430px;
+            max-width: 440px;
+        }
+
+        .auth-card .card-body {
+            padding: 2.25rem;
         }
 
         .brand-mark {
@@ -107,21 +538,101 @@
             width: 56px;
             height: 56px;
             border-radius: 16px;
-            background: linear-gradient(135deg, #22c55e, #15803d);
+            background: linear-gradient(135deg, var(--brand-500), var(--brand-700));
             color: #fff;
             font-weight: 700;
             letter-spacing: .04em;
         }
 
-        @media (max-width: 767.98px) {
-            .table-responsive {
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
+        .error-code {
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -.04em;
+        }
+
+        .error-code.code-4xx {
+            color: var(--brand-600);
+        }
+
+        .error-code.code-5xx {
+            color: #ef4444;
+        }
+
+        footer.app-footer {
+            margin-top: auto;
+            border-top: 1px solid var(--line);
+            color: var(--ink-500);
+        }
+
+        /* ============ 响应式 ============ */
+        @media (max-width: 991.98px) {
+            .app-navbar .navbar-collapse {
+                padding-top: .75rem;
             }
 
-            .auth-wrapper {
-                min-height: calc(100vh - 64px);
-                padding: 1.5rem 1rem;
+            .app-navbar .navbar-nav {
+                gap: .15rem;
+            }
+
+            .app-navbar .nav-link {
+                padding: .5rem .75rem;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            main.container {
+                padding-top: 1.25rem !important;
+                padding-bottom: 1.25rem !important;
+            }
+
+            .page-head {
+                align-items: flex-start;
+            }
+
+            .toolbar-card .filter-actions {
+                width: 100%;
+            }
+
+            .toolbar-card .filter-actions .btn {
+                flex: 1;
+            }
+
+            .detail-cover,
+            .detail-cover img {
+                min-height: 220px;
+            }
+
+            .auth-card .card-body {
+                padding: 1.5rem;
+            }
+
+            .stat-value {
+                font-size: 1.4rem;
+            }
+
+            .table-card::before {
+                content: "左右滑动查看完整表格";
+                display: block;
+                padding: .55rem 1rem;
+                color: var(--ink-500);
+                font-size: .75rem;
+                background: #fff;
+                border-bottom: 1px solid var(--line);
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
+
+            #appToast {
+                top: 72px;
             }
         }
     </style>
@@ -129,94 +640,101 @@
 <body>
 
 <!-- 前台顶部导航 -->
-<nav th:fragment="portalNav(active)" class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top shadow-sm">
-    <div class="container">
-        <a class="navbar-brand" th:href="@{/portal/courses}">FITNESS</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#portalNavbar"
-                aria-controls="portalNavbar" aria-expanded="false" aria-label="切换导航">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="portalNavbar">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <li class="nav-item">
-                    <a class="nav-link" th:classappend="${active == 'home'} ? 'active'" th:href="@{/}">首页</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" th:classappend="${active == 'courses'} ? 'active'"
-                       th:href="@{/portal/courses}">课程</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" th:classappend="${active == 'reservations'} ? 'active'"
-                       th:href="@{/portal/reservations}">我的预约</a>
-                </li>
-            </ul>
-            <div class="d-flex align-items-center gap-2">
-                <th:block sec:authorize="isAuthenticated()">
-                    <span class="text-white-50 small"
-                          th:text="${(#authentication.principal.sysUser.role == 'ADMIN' ? '管理员' : '学员') + ' ' + (#authentication.principal.realName ?: #authentication.principal.username)}">学员 张三</span>
+<th:block th:fragment="portalNav(active)">
+    <nav class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/portal/courses}">FITNESS</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#portalNavbar"
+                    aria-controls="portalNavbar" aria-expanded="false" aria-label="切换导航">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="portalNavbar">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${active == 'home'} ? 'active'" th:href="@{/}">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${active == 'courses'} ? 'active'"
+                           th:href="@{/portal/courses}">课程</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${active == 'reservations'} ? 'active'"
+                           th:href="@{/portal/reservations}">我的预约</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-2">
+                    <th:block sec:authorize="isAuthenticated()">
+                        <span class="navbar-text small"
+                              th:text="${(#authentication.principal.sysUser.role == 'ADMIN' ? '管理员' : '学员') + ' ' + (#authentication.principal.realName ?: #authentication.principal.username)}">学员 张三</span>
+                        <form th:action="@{/logout}" method="post" class="m-0">
+                            <button type="submit" class="btn btn-outline-light btn-sm">退出</button>
+                        </form>
+                    </th:block>
+                    <th:block sec:authorize="!isAuthenticated()">
+                        <a class="btn btn-outline-light btn-sm" th:href="@{/login}">登录</a>
+                        <a class="btn btn-light btn-sm text-success" th:href="@{/register}">注册</a>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <div th:replace="~{fragments/layout :: uiFeedback}"></div>
+</th:block>
+
+<!-- 后台顶部导航 -->
+<th:block th:fragment="adminNav(active)">
+    <nav class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/admin/coaches}">FITNESS 管理后台</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar"
+                    aria-controls="adminNavbar" aria-expanded="false" aria-label="切换导航">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="adminNavbar">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${active == 'coaches'} ? 'active'"
+                           th:href="@{/admin/coaches}">教练管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${active == 'courses'} ? 'active'"
+                           th:href="@{/admin/courses}">课程管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${active == 'reservations'} ? 'active'"
+                           th:href="@{/admin/reservations}">预约管理</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="navbar-text small">管理员 <span sec:authentication="name">admin</span></span>
                     <form th:action="@{/logout}" method="post" class="m-0">
                         <button type="submit" class="btn btn-outline-light btn-sm">退出</button>
                     </form>
-                </th:block>
-                <th:block sec:authorize="!isAuthenticated()">
-                    <a class="btn btn-outline-light btn-sm" th:href="@{/login}">登录</a>
-                    <a class="btn btn-light btn-sm text-success" th:href="@{/register}">注册</a>
-                </th:block>
+                </div>
             </div>
         </div>
-    </div>
-</nav>
+    </nav>
+    <div th:replace="~{fragments/layout :: uiFeedback}"></div>
+</th:block>
 
-<!-- 后台顶部导航 -->
-<nav th:fragment="adminNav(active)" class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top shadow-sm">
-    <div class="container">
-        <a class="navbar-brand" th:href="@{/admin/coaches}">FITNESS 管理后台</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar"
-                aria-controls="adminNavbar" aria-expanded="false" aria-label="切换导航">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="adminNavbar">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <li class="nav-item">
-                    <a class="nav-link" th:classappend="${active == 'coaches'} ? 'active'"
-                       th:href="@{/admin/coaches}">教练管理</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" th:classappend="${active == 'courses'} ? 'active'"
-                       th:href="@{/admin/courses}">课程管理</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" th:classappend="${active == 'reservations'} ? 'active'"
-                       th:href="@{/admin/reservations}">预约管理</a>
-                </li>
-            </ul>
-            <div class="d-flex align-items-center gap-2">
-                <span class="text-white-50 small">管理员 <span sec:authentication="name">admin</span></span>
-                <form th:action="@{/logout}" method="post" class="m-0">
-                    <button type="submit" class="btn btn-outline-light btn-sm">退出</button>
-                </form>
-            </div>
-        </div>
-    </div>
-</nav>
-
-<!-- 全局消息提示，2 秒后自动淡出 -->
+<!-- 全局消息提示 -->
 <div th:fragment="messages">
-    <div th:if="${success}" class="alert alert-success auto-dismiss" th:text="${success}"></div>
-    <div th:if="${error}" class="alert alert-danger auto-dismiss" th:text="${error}"></div>
-    <div th:if="${param.error}" class="alert alert-danger auto-dismiss">用户名或密码错误</div>
-    <div th:if="${param.logout}" class="alert alert-success auto-dismiss">已安全退出</div>
-    <script>
-        setTimeout(function () {
-            document.querySelectorAll('.auto-dismiss').forEach(function (el) {
-                el.style.transition = 'opacity .4s ease';
-                el.style.opacity = '0';
-                setTimeout(function () {
-                    el.remove();
-                }, 400);
-            });
-        }, 2000);
-    </script>
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show auto-dismiss" role="alert">
+        <span th:text="${success}">操作成功</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show auto-dismiss" role="alert">
+        <span th:text="${error}">操作失败</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
+    </div>
+    <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show auto-dismiss" role="alert">
+        <span>用户名或密码错误</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
+    </div>
+    <div th:if="${param.logout}" class="alert alert-success alert-dismissible fade show auto-dismiss" role="alert">
+        <span>已安全退出</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
+    </div>
 </div>
 
 <!-- 统一分页组件：page 为 PageResult，baseUrl 为基础地址（可自带查询参数） -->
@@ -247,7 +765,162 @@
     </div>
 </nav>
 
-<footer th:fragment="footer" class="text-center text-secondary small py-4">
+<!-- 全局交互：图片兜底、消息淡出、Toast、确认弹窗、防重复提交 -->
+<div th:fragment="uiFeedback">
+    <div id="appToast" aria-live="polite" aria-atomic="true"></div>
+
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h6 mb-0" id="confirmModalTitle">操作确认</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+                </div>
+                <div class="modal-body" id="confirmModalBody">确定执行该操作吗？</div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-sm btn-primary" id="confirmModalOk">确定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            // 图片加载失败：隐藏图片并显示统一占位
+            document.addEventListener('error', function (event) {
+                var target = event.target;
+                if (target && target.tagName === 'IMG') {
+                    target.classList.add('d-none');
+                    var box = target.closest('.img-fallback');
+                    if (box) {
+                        box.classList.add('is-broken');
+                    }
+                }
+            }, true);
+
+            // 轻量 Toast：替代零散的 alert
+            window.showAppToast = function (message, type) {
+                var box = document.getElementById('appToast');
+                if (!box) {
+                    return;
+                }
+                var el = document.createElement('div');
+                el.className = 'alert alert-' + (type || 'success') + ' app-toast';
+                el.setAttribute('role', 'alert');
+                el.textContent = message;
+                box.appendChild(el);
+                setTimeout(function () {
+                    el.style.transition = 'opacity .3s ease';
+                    el.style.opacity = '0';
+                    setTimeout(function () {
+                        el.remove();
+                    }, 300);
+                }, 3500);
+            };
+
+            // 消息条自动淡出：成功 4 秒、失败 6 秒
+            document.addEventListener('DOMContentLoaded', function () {
+                document.querySelectorAll('.auto-dismiss').forEach(function (el) {
+                    var delay = el.classList.contains('alert-danger') ? 6000 : 4000;
+                    setTimeout(function () {
+                        el.style.transition = 'opacity .3s ease';
+                        el.style.opacity = '0';
+                        setTimeout(function () {
+                            el.remove();
+                        }, 300);
+                    }, delay);
+                });
+            });
+
+            // 确认弹窗 + 防重复提交
+            var modalEl = document.getElementById('confirmModal');
+            var modal = null;
+            var pendingForm = null;
+            var okButton = document.getElementById('confirmModalOk');
+            var modalBody = document.getElementById('confirmModalBody');
+
+            // Bootstrap 使用 defer 加载，提交时再懒初始化，确保拿到样式化弹窗
+            function getModal() {
+                if (!modal && modalEl && window.bootstrap) {
+                    modal = new bootstrap.Modal(modalEl);
+                }
+                return modal;
+            }
+
+            document.addEventListener('submit', function (event) {
+                var form = event.target;
+                if (!(form instanceof HTMLFormElement)) {
+                    return;
+                }
+                if (form.dataset.confirmed === '1') {
+                    lockForm(form);
+                    return;
+                }
+                var text = form.getAttribute('data-confirm');
+                if (text) {
+                    event.preventDefault();
+                    if (form.dataset.submitting === '1') {
+                        return;
+                    }
+                    var dialog = getModal();
+                    if (!dialog) {
+                        if (window.confirm(text)) {
+                            form.dataset.confirmed = '1';
+                            lockForm(form);
+                            form.submit();
+                        }
+                        return;
+                    }
+                    pendingForm = form;
+                    modalBody.textContent = text;
+                    okButton.className = /删除|停用|下架|取消/.test(text) ? 'btn btn-sm btn-danger' : 'btn btn-sm btn-primary';
+                    dialog.show();
+                    return;
+                }
+                if (form.hasAttribute('data-submit-once')) {
+                    if (form.dataset.submitting === '1') {
+                        event.preventDefault();
+                        return;
+                    }
+                    lockForm(form);
+                }
+            });
+
+            if (okButton) {
+                okButton.addEventListener('click', function () {
+                    if (!pendingForm) {
+                        return;
+                    }
+                    var form = pendingForm;
+                    pendingForm = null;
+                    form.dataset.confirmed = '1';
+                    var dialog = getModal();
+                    if (dialog) {
+                        dialog.hide();
+                    }
+                    if (form.requestSubmit) {
+                        form.requestSubmit();
+                    } else {
+                        lockForm(form);
+                        form.submit();
+                    }
+                });
+            }
+
+            function lockForm(form) {
+                form.dataset.submitting = '1';
+                var button = form.querySelector('button[type="submit"]');
+                if (button) {
+                    button.disabled = true;
+                    button.textContent = '处理中…';
+                }
+            }
+        })();
+    </script>
+</div>
+
+<footer th:fragment="footer" class="text-center text-secondary small py-4 app-footer">
     © 2026 FITNESS · 健身课程预约管理系统
 </footer>
 

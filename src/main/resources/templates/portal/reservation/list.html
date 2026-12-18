@@ -7,12 +7,12 @@
 <main class="container py-4 flex-grow-1"
       th:with="currentStatus=${param.status != null ? param.status[0] : 'all'}">
 
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div class="page-head">
         <h1 class="h3 fw-bold mb-0">我的预约</h1>
         <a class="btn btn-outline-primary btn-sm" th:href="@{/portal/courses}">去预约课程</a>
     </div>
 
-    <ul class="nav nav-pills gap-2 mb-3">
+    <ul class="nav filter-pills">
         <li class="nav-item">
             <a class="nav-link" th:classappend="${currentStatus == 'all'} ? 'active'"
                th:href="@{/portal/reservations}">全部</a>
@@ -34,9 +34,9 @@
     <div th:replace="~{fragments/layout :: messages}"></div>
     <div th:if="${param.success}" class="alert alert-success auto-dismiss" th:text="${param.success[0]}">预约成功</div>
 
-    <div class="card shadow-sm border-0">
+    <div class="card table-card border-0">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table data-table table-hover align-middle mb-0">
                 <thead>
                 <tr>
                     <th style="width:64px;">序号</th>
@@ -51,13 +51,9 @@
                 <tbody>
                 <tr th:if="${page.records.empty}">
                     <td colspan="7" class="text-center text-secondary py-5">
-                        您还没有预约记录，去 <a th:href="@{/portal/courses}">看看课程</a>
+                        当前筛选条件下暂无预约记录，去 <a th:href="@{/portal/courses}">看看课程</a>
                     </td>
-                </tr>
-                <tr id="filterEmptyRow" class="d-none">
-                    <td colspan="7" class="text-center text-secondary py-5">当前筛选条件下暂无预约记录</td>
-                </tr>
-                <tr th:each="r, rStat : ${page.records}" th:attr="data-state=${r.stateText}">
+                </tr>                <tr th:each="r, rStat : ${page.records}" th:attr="data-state=${r.stateText}">
                     <td class="text-secondary" th:text="${rStat.count}">1</td>
                     <td class="fw-semibold" th:text="${r.courseName}">瑜伽基础课</td>
                     <td th:text="${r.coachName}">王老师</td>
@@ -84,10 +80,10 @@
                         </div>
                     </td>
                     <td>
-                        <form th:if="${r.canCancel}" method="post" class="m-0" data-submit-once
-                              th:action="@{/portal/reservations/cancel/{id}(id=${r.id})}">
-                            <button type="submit" class="btn btn-sm btn-outline-danger"
-                                    onclick="return confirm('确定要取消该预约吗？');">取消预约</button>
+                        <form th:if="${r.canCancel}" method="post" class="m-0"
+                              th:action="@{/portal/reservations/cancel/{id}(id=${r.id})}"
+                              data-confirm="确定要取消该预约吗？">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">取消预约</button>
                         </form>
                         <span th:unless="${r.canCancel}" class="text-secondary small">—</span>
                     </td>
@@ -106,45 +102,5 @@
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
-
-<script>
-    // 状态筛选：URL 上保留 status 参数，按行的动态状态控制显示
-    (function () {
-        var stateMap = {reserved: '已预约', completed: '已完成', cancelled: '已取消'};
-        var status = new URLSearchParams(window.location.search).get('status');
-        var target = stateMap[status];
-        if (!target) {
-            return;
-        }
-        var rows = document.querySelectorAll('tbody tr[data-state]');
-        var visible = 0;
-        rows.forEach(function (row) {
-            var match = row.getAttribute('data-state') === target;
-            row.style.display = match ? '' : 'none';
-            if (match) {
-                visible++;
-            }
-        });
-        var emptyRow = document.getElementById('filterEmptyRow');
-        if (emptyRow) {
-            emptyRow.classList.toggle('d-none', visible > 0);
-        }
-    })();
-
-    // POST 操作防重复提交：提交后立即禁用按钮
-    document.querySelectorAll('form[data-submit-once]').forEach(function (form) {
-        form.addEventListener('submit', function () {
-            if (form.dataset.submitting === '1') {
-                return;
-            }
-            form.dataset.submitting = '1';
-            var button = form.querySelector('button[type="submit"]');
-            if (button) {
-                button.disabled = true;
-                button.textContent = '处理中…';
-            }
-        });
-    });
-</script>
 </body>
 </html>

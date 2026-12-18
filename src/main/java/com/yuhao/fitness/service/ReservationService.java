@@ -27,8 +27,11 @@ public interface ReservationService {
     /** 学员取消预约 */
     void cancel(Long userId, Long reservationId);
 
-    /** 我的预约分页 */
-    PageResult<ReservationVO> pageMyReservations(Long userId, long current, long size);
+    /** 我的预约分页，status 为空表示全部 */
+    PageResult<ReservationVO> pageMyReservations(Long userId, String status, long current, long size);
+
+    /** 当前用户对指定课程的有效预约，无有效预约时返回 null */
+    ReservationVO getMyActiveReservation(Long userId, Long courseId);
 
     /** 后台全部预约分页，可按课程过滤 */
     PageResult<ReservationVO> pageAll(Long courseId, long current, long size);

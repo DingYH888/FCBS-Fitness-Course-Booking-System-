@@ -9,22 +9,22 @@
                          ? '/portal/courses?keyword=' + #uris.escapeQueryParam(keyword)
                          : '/portal/courses'}">
 
-    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+    <div class="page-head align-items-end">
         <div>
             <h1 class="h3 fw-bold mb-1">健身课程</h1>
             <p class="text-secondary small mb-0">共 <span th:text="${page.total}">0</span> 门课程</p>
         </div>
     </div>
 
-    <div class="card shadow-sm border-0 mb-4">
+    <div class="card toolbar-card border-0 mb-4">
         <div class="card-body">
             <form class="row g-2 align-items-end" method="get" th:action="@{/portal/courses}">
-                <div class="col-12 col-md-6">
-                    <label class="form-label small text-secondary" for="keyword">课程名称</label>
+                <div class="col-12 col-md-8">
+                    <label class="form-label" for="keyword">课程名称</label>
                     <input type="text" class="form-control" id="keyword" name="keyword"
                            th:value="${keyword}" placeholder="输入课程名称搜索">
                 </div>
-                <div class="col-12 col-md-6 d-flex gap-2">
+                <div class="col-12 col-md-4 d-flex gap-2 filter-actions justify-content-md-end">
                     <button type="submit" class="btn btn-primary px-4">搜索</button>
                     <a class="btn btn-outline-secondary" th:href="@{/portal/courses}">重置</a>
                 </div>
@@ -32,25 +32,24 @@
         </div>
     </div>
 
-    <div th:if="${page.records.empty}"
-         class="text-center text-secondary py-5 bg-white border rounded-3">
-        暂无符合条件的课程
+    <div th:if="${page.records.empty}" class="empty-state">
+        <strong>暂无符合条件的课程</strong>
+        换个关键词试试，或稍后再来看看。
     </div>
 
     <div class="row g-4" th:unless="${page.records.empty}">
         <div class="col-12 col-md-6 col-lg-4" th:each="c : ${page.records}">
-            <div class="card h-100 shadow-sm d-flex flex-column">
-                <div class="bg-secondary-subtle d-flex align-items-center justify-content-center flex-shrink-0 rounded-top"
-                     style="height:160px; overflow:hidden;">
+            <div class="card course-card h-100 shadow-sm d-flex flex-column">
+                <div class="course-cover img-fallback d-flex align-items-center justify-content-center">
                     <img th:if="${c.image != null and !c.image.isEmpty()}" th:src="@{${c.image}}"
-                         alt="课程配图" class="w-100 h-100" style="object-fit:cover;">
+                         alt="课程配图">
                     <span th:unless="${c.image != null and !c.image.isEmpty()}"
                           class="text-secondary small">暂无配图</span>
                 </div>
 
                 <div class="card-body d-flex flex-column">
                     <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                        <h2 class="h5 mb-0" th:text="${c.name}">瑜伽基础课</h2>
+                        <h2 class="h5 course-title mb-0" th:text="${c.name}">瑜伽基础课</h2>
                         <span class="badge flex-shrink-0"
                               th:classappend="${c.stateText == '可预约'
                                                ? 'text-bg-success'
@@ -58,13 +57,13 @@
                               th:text="${c.stateText}">可预约</span>
                     </div>
 
-                    <div class="small text-secondary mb-2">
+                    <div class="course-meta mb-2">
                         <span th:text="${c.coachName}">王老师</span>
                         <span th:if="${c.coachTitle != null and !c.coachTitle.isEmpty()}"
                               th:text="|· ${c.coachTitle}|">· 高级瑜伽教练</span>
                     </div>
 
-                    <div class="small text-secondary">
+                    <div class="course-meta">
                         <span th:text="${#temporals.format(c.startTime, 'yyyy-MM-dd HH:mm')}">2026-12-15 19:00</span>
                         <span> ~ </span>
                         <span th:text="${#temporals.format(c.endTime, 'HH:mm')}">20:00</span>
@@ -88,7 +87,7 @@
                     </div>
                 </div>
 
-                <div class="card-footer bg-white border-0 pt-0 pb-3 px-3">
+                <div class="card-footer bg-white border-0 course-footer px-3 pb-3">
                     <a class="btn btn-outline-primary w-100"
                        th:href="@{/portal/courses/{id}(id=${c.id})}">查看详情</a>
                 </div>

@@ -113,6 +113,7 @@ public class AdminCourseController {
         model.addAttribute("statusOptions", STATUS_OPTIONS);
         model.addAttribute("coachOptions", buildEditCoachOptions(vo));
         model.addAttribute("courseStatus", vo.getStatus());
+        model.addAttribute("bookedCount", vo.getBookedCount());
         return "admin/course/form";
     }
 
@@ -235,6 +236,7 @@ public class AdminCourseController {
         model.addAttribute("statusOptions", STATUS_OPTIONS);
         model.addAttribute("coachOptions", buildEditCoachOptions(vo));
         model.addAttribute("courseStatus", vo.getStatus());
+        model.addAttribute("bookedCount", vo.getBookedCount());
         return "admin/course/form";
     }
 

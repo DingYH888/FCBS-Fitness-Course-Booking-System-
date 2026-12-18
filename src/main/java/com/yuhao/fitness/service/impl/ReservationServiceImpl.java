@@ -134,11 +134,20 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
-    public PageResult<ReservationVO> pageMyReservations(Long userId, long current, long size) {
+    public PageResult<ReservationVO> pageMyReservations(Long userId, String status, long current, long size) {
         Page<ReservationVO> page = new Page<>(Math.max(current, 1), Math.max(size, 1));
-        IPage<ReservationVO> result = reservationMapper.selectMyPage(page, userId);
+        IPage<ReservationVO> result = reservationMapper.selectMyPage(page, userId, normalizeStatus(status));
         result.getRecords().forEach(this::fillDerivedFields);
         return PageResult.of(result);
+    }
+
+    @Override
+    public ReservationVO getMyActiveReservation(Long userId, Long courseId) {
+        ReservationVO vo = reservationMapper.selectMyActiveByUserAndCourse(userId, courseId);
+        if (vo != null) {
+            fillDerivedFields(vo);
+        }
+        return vo;
     }
 
     @Override
@@ -159,10 +168,20 @@ public class ReservationServiceImpl implements ReservationService {
         return reservationMapper.selectCourseOptions();
     }
 
+    /** 只接受三种合法筛选值，其余（含 null、空串、未知值）一律按“全部”处理 */
+    private String normalizeStatus(String status) {
+        if (status == null) {
+            return null;
+        }
+        return switch (status) {
+            case "reserved", "completed", "cancelled" -> status;
+            default -> null;
+        };
+    }
+
     /**
      * 状态全部动态推导，不读取数据库中的状态字段。
-     */
-    private void fillDerivedFields(ReservationVO vo) {
+     */    private void fillDerivedFields(ReservationVO vo) {
         LocalDateTime now = LocalDateTime.now();
         boolean active = vo.getActiveCourseId() != null;
         if (!active) {

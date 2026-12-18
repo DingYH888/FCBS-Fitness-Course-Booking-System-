@@ -373,9 +373,9 @@ class ReservationServiceImplTest {
         Page<ReservationVO> page = new Page<>(1, 10);
         page.setRecords(List.of(future, completed, cancelled, started));
         page.setTotal(4);
-        when(reservationMapper.selectMyPage(any(), eq(USER_ID))).thenReturn(page);
+        when(reservationMapper.selectMyPage(any(), eq(USER_ID), isNull())).thenReturn(page);
 
-        PageResult<ReservationVO> result = reservationService.pageMyReservations(USER_ID, 1, 10);
+        PageResult<ReservationVO> result = reservationService.pageMyReservations(USER_ID, null, 1, 10);
 
         assertThat(result.getTotal()).isEqualTo(4);
         assertThat(future.getStateText()).isEqualTo("已预约");
@@ -392,5 +392,40 @@ class ReservationServiceImplTest {
         assertThat(cancelled.getStateText()).isEqualTo("已取消");
         assertThat(cancelled.getCanCancel()).isFalse();
         assertThat(cancelled.getCourseOfflineFlag()).isTrue();
+    }
+
+    @Test
+    @DisplayName("我的预约：筛选值只透传合法枚举，非法值按全部处理")
+    void pageMyReservationsShouldNormalizeStatus() {
+        Page<ReservationVO> page = new Page<>(1, 10);
+        page.setRecords(List.of());
+        page.setTotal(0);
+        when(reservationMapper.selectMyPage(any(), eq(USER_ID), eq("cancelled"))).thenReturn(page);
+        when(reservationMapper.selectMyPage(any(), eq(USER_ID), isNull())).thenReturn(page);
+
+        reservationService.pageMyReservations(USER_ID, "cancelled", 1, 10);
+        verify(reservationMapper).selectMyPage(any(), eq(USER_ID), eq("cancelled"));
+
+        reservationService.pageMyReservations(USER_ID, "unknown", 1, 10);
+        verify(reservationMapper).selectMyPage(any(), eq(USER_ID), isNull());
+    }
+
+    @Test
+    @DisplayName("课程详情：查询当前用户有效预约并推导可取消状态")
+    void getMyActiveReservationShouldFillDerivedFields() {
+        LocalDateTime now = LocalDateTime.now();
+        ReservationVO vo = new ReservationVO();
+        vo.setId(9L);
+        vo.setActiveCourseId(COURSE_ID);
+        vo.setStartTime(now.plusHours(1));
+        vo.setEndTime(now.plusHours(2));
+        vo.setCourseStatus(1);
+        when(reservationMapper.selectMyActiveByUserAndCourse(USER_ID, COURSE_ID)).thenReturn(vo);
+
+        ReservationVO result = reservationService.getMyActiveReservation(USER_ID, COURSE_ID);
+
+        assertThat(result.getStateText()).isEqualTo("已预约");
+        assertThat(result.getCanCancel()).isTrue();
+        assertThat(result.getCourseOfflineFlag()).isFalse();
     }
 }

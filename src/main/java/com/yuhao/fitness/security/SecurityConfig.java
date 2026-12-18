@@ -2,6 +2,7 @@ package com.yuhao.fitness.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -38,6 +39,8 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PUBLIC_URLS).permitAll()
+                        // 课程浏览对游客开放，预约/取消等写操作仍要求登录
+                        .requestMatchers(HttpMethod.GET, "/portal/courses", "/portal/courses/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/portal/**").hasAnyRole("ADMIN", "STUDENT")
                         .anyRequest().authenticated())

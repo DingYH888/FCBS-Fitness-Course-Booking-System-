@@ -5,7 +5,7 @@
 <div th:replace="~{fragments/layout :: adminNav('reservations')}"></div>
 
 <main class="container py-4 flex-grow-1">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div class="page-head">
         <h1 class="h4 fw-bold mb-0">预约管理</h1>
         <div class="btn-group" role="group">
             <a class="btn btn-primary" th:href="@{/admin/reservations}">预约记录</a>
@@ -15,18 +15,18 @@
 
     <div th:replace="~{fragments/layout :: messages}"></div>
 
-    <div class="card shadow-sm border-0 mb-4">
+    <div class="card toolbar-card border-0 mb-4">
         <div class="card-body">
             <form class="row g-2 align-items-end" method="get" th:action="@{/admin/reservations}">
-                <div class="col-12 col-md-5">
-                    <label class="form-label small text-secondary" for="courseId">课程</label>
+                <div class="col-12 col-md-8">
+                    <label class="form-label" for="courseId">课程</label>
                     <select class="form-select" id="courseId" name="courseId">
                         <option value="" th:selected="${courseId == null}">全部课程</option>
                         <option th:each="opt : ${courseOptions}" th:value="${opt.id}" th:text="${opt.name}"
                                 th:selected="${courseId != null and courseId == opt.id}">瑜伽基础课</option>
                     </select>
                 </div>
-                <div class="col-12 col-md-7 d-flex gap-2">
+                <div class="col-12 col-md-4 d-flex gap-2 filter-actions justify-content-md-end">
                     <button type="submit" class="btn btn-outline-primary">查询</button>
                     <a class="btn btn-outline-secondary" th:href="@{/admin/reservations}">重置</a>
                 </div>
@@ -34,24 +34,23 @@
         </div>
     </div>
 
-    <div class="card shadow-sm border-0">
+    <div class="card table-card border-0">
         <div class="table-responsive">
-            <table class="table table-striped table-hover align-middle mb-0">
+            <table class="table data-table table-hover align-middle mb-0">
                 <thead>
                 <tr>
-                    <th style="width:70px;">ID</th>
+                    <th style="width:64px;">ID</th>
                     <th>学员</th>
                     <th>课程</th>
                     <th>教练</th>
                     <th>上课时间</th>
                     <th>预约时间</th>
                     <th>状态</th>
-                    <th style="width:90px;">操作</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:if="${page.records.empty}">
-                    <td colspan="8" class="text-center text-secondary py-5">暂无预约记录</td>
+                    <td colspan="7" class="text-center text-secondary py-5">暂无预约记录</td>
                 </tr>
                 <tr th:each="r : ${page.records}">
                     <td class="text-secondary" th:text="${r.id}">1</td>
@@ -62,10 +61,12 @@
                               class="badge bg-warning text-dark ms-1">该课程已下架</span>
                     </td>
                     <td th:text="${r.coachName}">王老师</td>
-                    <td class="small">
-                        <div th:text="${#temporals.format(r.startTime, 'yyyy-MM-dd HH:mm')}">2026-12-15 19:00</div>
-                        <div class="text-secondary"
-                             th:text="|至 ${#temporals.format(r.endTime, 'HH:mm')}|">至 20:00</div>
+                    <td>
+                        <div>
+                            <span th:text="${#temporals.format(r.startTime, 'yyyy-MM-dd HH:mm')}">2026-12-15 19:00</span>
+                            <span class="text-secondary"
+                                  th:text="| ~ ${#temporals.format(r.endTime, 'HH:mm')}|"> ~ 20:00</span>
+                        </div>
                     </td>
                     <td class="small text-secondary"
                         th:text="${#temporals.format(r.reserveTime, 'yyyy-MM-dd HH:mm')}">2026-12-13 10:00</td>
@@ -82,7 +83,6 @@
                             取消于 2026-12-15 10:00
                         </div>
                     </td>
-                    <td><span class="text-secondary small">—</span></td>
                 </tr>
                 </tbody>
             </table>
