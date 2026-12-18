@@ -73,7 +73,7 @@
                          th:with="percent=${c.capacity != null and c.capacity > 0
                                            ? (c.bookedCount * 100 / c.capacity) : 0}">
                         <div class="d-flex justify-content-between align-items-center small text-secondary mb-1">
-                            <span>名额</span>
+                            <span>预约进度</span>
                             <span th:text="${c.capacityText}">8/20</span>
                         </div>
                         <div class="progress" role="progressbar" style="height:8px;"
