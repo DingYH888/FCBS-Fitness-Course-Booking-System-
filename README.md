@@ -278,7 +278,7 @@ Windows 配置文件通常为 `my.ini`，Linux/macOS 通常为 `my.cnf`。
 
 ### 3. 上传图片 404
 
-- 数据库中的路径必须以 `/upload/` 开头，例如 `/upload/course/seed_01.png`；`/uploads/...` 是错误前缀。
+- 数据库中的路径必须以 `/upload/` 开头，例如 `/upload/course/course_01.jpg`；`/uploads/...` 是错误前缀。
 - 文件应位于 `src/main/resources/static/upload/course/` 或 `coach/`。
 - `WebMvcConfig` 同时映射 `classpath:/static/upload/` 与 `file:./src/main/resources/static/upload/`；开发阶段上传后无需重启即可访问。
 - 执行 `mvn clean package` 后，确认图片被复制到 `target/classes/static/upload/`。

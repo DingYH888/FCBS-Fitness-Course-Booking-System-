@@ -39,22 +39,22 @@ INSERT INTO coach (id, name, gender, title, phone, intro, avatar, status) VALUES
 INSERT INTO course (id, name, coach_id, start_time, end_time, capacity, booked_count, intro, image, status) VALUES
 (1, '瑜伽基础课', 1, '2026-12-20 19:00:00', '2026-12-20 20:00:00', 20, 1,
  '适合零基础学员的哈他瑜伽入门课程，通过基础体式与呼吸练习放松身心、改善体态。',
- '/uploads/course/yoga.jpg', 1),
+ '/upload/course/course_01.jpg', 1),
 (2, '动感单车', 2, '2026-12-20 20:30:00', '2026-12-20 21:30:00', 20, 0,
  '跟随音乐节奏进行高强度间歇骑行，提升心肺耐力，燃烧脂肪。',
- '/uploads/course/spin.jpg', 1),
+ '/upload/course/course_02.jpg', 1),
 (3, '力量训练', 3, '2026-12-22 19:00:00', '2026-12-22 20:00:00', 15, 1,
  '器械与自重复合动作训练，强化核心与四肢力量，教练全程保护与纠正动作。',
- '/uploads/course/strength.jpg', 1),
+ '/upload/course/course_03.jpg', 1),
 (4, '一对一私教体验课', 3, '2026-12-22 10:00:00', '2026-12-22 11:00:00', 1, 1,
  '私教一对一体测与训练方案订制，单场仅 1 个名额，需提前预约。',
- '/uploads/course/pt.jpg', 1),
+ '/upload/course/course_04.jpg', 1),
 (5, '燃脂搏击操', 2, '2026-12-19 19:00:00', '2026-12-19 20:00:00', 12, 1,
  '结合拳击与有氧操的动作组合，释放压力、提升协调性。该课程已下架，用于验证下架后已预约记录的表现。',
- '/uploads/course/boxing.jpg', 0),
+ '/upload/course/course_05.jpg', 0),
 (6, '晨间流瑜伽', 1, '2026-12-21 08:00:00', '2026-12-21 09:00:00', 8, 1,
  '清晨唤醒身体的流瑜伽序列，提升柔韧性与专注力，上班前的一小时自我充电。',
- '/uploads/course/morning-yoga.jpg', 1);
+ '/upload/course/course_06.jpg', 1);
 
 -- ---------------------------------------------------------------------
 -- 预约：8 条 = 5 条有效（active_course_id = course_id）+ 3 条已取消（active_course_id = NULL）

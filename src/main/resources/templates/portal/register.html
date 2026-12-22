@@ -2,69 +2,108 @@
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('学员注册')}"></head>
 <body class="d-flex flex-column min-vh-100">
-<div th:replace="~{fragments/layout :: portalNav('register')}"></div>
+<div th:replace="~{fragments/layout :: portalNav('')}"></div>
 
-<main class="auth-wrapper flex-grow-1">
-    <div class="card auth-card border-0">
-        <div class="card-body p-4 p-md-5">
-            <div class="text-center mb-4">
-                <span class="brand-mark">FIT</span>
-                <h1 class="h4 fw-bold mt-3 mb-1">学员注册</h1>
-                <p class="text-secondary small mb-0">注册成功后返回登录页</p>
+<main class="auth-shell flex-grow-1">
+    <div class="auth-split">
+        <aside class="auth-visual">
+            <div>
+                <div class="brand-line">
+                    <span class="brand-mark"><i class="bi bi-activity"></i></span>
+                    <span>FITNESS<small>健身课程预约</small></span>
+                </div>
+                <h2>加入我们<br><span>开启规律训练</span></h2>
+                <p class="visual-desc">注册学员账号，自由浏览在架课程，实时预约小班团课，让每一次训练都有计划。</p>
+                <ul class="auth-benefits">
+                    <li><i class="bi bi-check-lg"></i>课程信息与名额公开透明</li>
+                    <li><i class="bi bi-check-lg"></i>预约成功即时锁定名额</li>
+                    <li><i class="bi bi-check-lg"></i>个人预约记录随时可查</li>
+                </ul>
             </div>
+            <div class="auth-visual-foot">FITNESS CLUB · 专业团课在线预约平台</div>
+        </aside>
 
-            <div th:replace="~{fragments/layout :: messages}"></div>
-
-            <form th:action="@{/register}" th:object="${registerDTO}" method="post">
-                <div class="mb-3">
-                    <label class="form-label" for="username">用户名</label>
-                    <input type="text" id="username" class="form-control" th:field="*{username}"
-                           th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'"
-                           placeholder="3-20 位字符" autocomplete="username">
-                    <span class="text-danger small" th:errors="*{username}"></span>
+        <section class="auth-panel">
+            <div class="auth-card">
+                <div class="auth-head">
+                    <span class="auth-mobile-brand">
+                        <span class="brand-mark brand-mark-sm"><i class="bi bi-activity"></i></span>FITNESS
+                    </span>
+                    <h1>创建学员账号</h1>
+                    <p>填写以下信息完成注册，注册后即可登录预约课程</p>
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label" for="password">密码</label>
-                    <input type="password" id="password" class="form-control" th:field="*{password}"
-                           th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
-                           placeholder="6-20 位字符" autocomplete="new-password">
-                    <span class="text-danger small" th:errors="*{password}"></span>
+                <div th:replace="~{fragments/layout :: messages}"></div>
+
+                <form class="auth-form" th:action="@{/register}" th:object="${registerDTO}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label" for="username">用户名</label>
+                        <div class="input-icon">
+                            <i class="bi bi-person"></i>
+                            <input type="text" id="username" class="form-control" th:field="*{username}"
+                                   th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'"
+                                   placeholder="3-20 位字符" autocomplete="username">
+                        </div>
+                        <span class="text-danger small" th:errors="*{username}"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label" for="password">密码</label>
+                            <div class="input-icon">
+                                <i class="bi bi-lock"></i>
+                                <input type="password" id="password" class="form-control" th:field="*{password}"
+                                       th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+                                       placeholder="6-20 位" autocomplete="new-password">
+                            </div>
+                            <span class="text-danger small" th:errors="*{password}"></span>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label" for="confirmPassword">确认密码</label>
+                            <div class="input-icon">
+                                <i class="bi bi-shield-lock"></i>
+                                <input type="password" id="confirmPassword" class="form-control" th:field="*{confirmPassword}"
+                                       th:classappend="${#fields.hasErrors('confirmPassword') or #fields.hasErrors('passwordMatch')} ? 'is-invalid'"
+                                       placeholder="再次输入" autocomplete="new-password">
+                            </div>
+                            <span class="text-danger small" th:errors="*{confirmPassword}"></span>
+                            <span class="text-danger small d-block" th:if="${#fields.hasErrors('passwordMatch')}"
+                                  th:errors="*{passwordMatch}"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="realName">真实姓名</label>
+                        <div class="input-icon">
+                            <i class="bi bi-person-badge"></i>
+                            <input type="text" id="realName" class="form-control" th:field="*{realName}"
+                                   th:classappend="${#fields.hasErrors('realName')} ? 'is-invalid'"
+                                   placeholder="请输入真实姓名">
+                        </div>
+                        <span class="text-danger small" th:errors="*{realName}"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label" for="phone">手机号</label>
+                        <div class="input-icon">
+                            <i class="bi bi-phone"></i>
+                            <input type="text" id="phone" class="form-control" th:field="*{phone}"
+                                   th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'"
+                                   placeholder="11 位手机号" inputmode="numeric" autocomplete="tel">
+                        </div>
+                        <span class="text-danger small" th:errors="*{phone}"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2">
+                        <i class="bi bi-person-plus"></i>注册账号
+                    </button>
+                </form>
+
+                <div class="auth-foot">
+                    已有账号？<a th:href="@{/login}">去登录</a>
                 </div>
-
-                <div class="mb-3">
-                    <label class="form-label" for="confirmPassword">确认密码</label>
-                    <input type="password" id="confirmPassword" class="form-control" th:field="*{confirmPassword}"
-                           th:classappend="${#fields.hasErrors('confirmPassword') or #fields.hasErrors('passwordMatch')} ? 'is-invalid'"
-                           placeholder="请再次输入密码" autocomplete="new-password">
-                    <span class="text-danger small" th:errors="*{confirmPassword}"></span>
-                    <span class="text-danger small d-block" th:if="${#fields.hasErrors('passwordMatch')}"
-                          th:errors="*{passwordMatch}"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label" for="realName">真实姓名</label>
-                    <input type="text" id="realName" class="form-control" th:field="*{realName}"
-                           th:classappend="${#fields.hasErrors('realName')} ? 'is-invalid'"
-                           placeholder="请输入真实姓名">
-                    <span class="text-danger small" th:errors="*{realName}"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label" for="phone">手机号</label>
-                    <input type="text" id="phone" class="form-control" th:field="*{phone}"
-                           th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'"
-                           placeholder="11 位手机号" inputmode="numeric" autocomplete="tel">
-                    <span class="text-danger small" th:errors="*{phone}"></span>
-                </div>
-
-                <button type="submit" class="btn btn-primary w-100 py-2">注册</button>
-            </form>
-
-            <div class="text-center mt-4 small">
-                已有账号？<a th:href="@{/login}">去登录</a>
             </div>
-        </div>
+        </section>
     </div>
 </main>
 

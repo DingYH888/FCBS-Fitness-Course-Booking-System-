@@ -6,15 +6,25 @@
 
 <main class="container py-4 flex-grow-1">
     <div class="page-head">
-        <h1 class="h4 fw-bold mb-0" th:text="${editing ? '编辑教练' : '新增教练'}">新增教练</h1>
-        <a class="btn btn-outline-secondary" th:href="@{/admin/coaches}">返回列表</a>
+        <div class="page-head-main">
+            <span class="page-icon"><i class="bi bi-person-vcard"></i></span>
+            <div>
+                <h1 th:text="${editing ? '编辑教练' : '新增教练'}">新增教练</h1>
+                <p class="page-subtitle" th:text="${editing ? '修改教练基础资料与头像，状态请返回列表操作' : '填写教练基础资料并上传头像'}">
+                    填写教练基础资料并上传头像</p>
+            </div>
+        </div>
+        <a class="btn btn-outline-secondary" th:href="@{/admin/coaches}">
+            <i class="bi bi-arrow-left"></i>返回列表
+        </a>
     </div>
 
-    <div class="card border-0">
-        <div class="card-body p-4">
+    <div class="card form-card">
+        <div class="card-body">
             <div th:replace="~{fragments/layout :: messages}"></div>
 
             <form method="post" th:action="@{${formAction}}" th:object="${coach}">
+                <h2 class="form-section-title"><i class="bi bi-person-lines-fill"></i>基本信息</h2>
                 <div class="row g-3">
                     <div class="col-12 col-md-6">
                         <label class="form-label" for="name">教练姓名 <span class="text-danger">*</span></label>
@@ -26,21 +36,23 @@
 
                     <div class="col-12 col-md-6">
                         <label class="form-label d-block">性别 <span class="text-danger">*</span></label>
-                        <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="radio" id="gender1"
-                                   th:field="*{gender}" value="1">
-                            <label class="form-check-label" for="gender1">男</label>
+                        <div class="d-flex align-items-center gap-4" style="min-height:44px;">
+                            <div class="form-check form-check-inline m-0">
+                                <input class="form-check-input" type="radio" id="gender1"
+                                       th:field="*{gender}" value="1">
+                                <label class="form-check-label" for="gender1">男</label>
+                            </div>
+                            <div class="form-check form-check-inline m-0">
+                                <input class="form-check-input" type="radio" id="gender2"
+                                       th:field="*{gender}" value="2">
+                                <label class="form-check-label" for="gender2">女</label>
+                            </div>
                         </div>
-                        <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="radio" id="gender2"
-                                   th:field="*{gender}" value="2">
-                            <label class="form-check-label" for="gender2">女</label>
-                        </div>
-                        <div><span class="text-danger small" th:errors="*{gender}"></span></div>
+                        <span class="text-danger small" th:errors="*{gender}"></span>
                     </div>
 
                     <div class="col-12 col-md-6">
-                        <label class="form-label" for="title">职称/专长</label>
+                        <label class="form-label" for="title">职称 / 专长</label>
                         <input type="text" class="form-control" id="title" th:field="*{title}"
                                th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'"
                                placeholder="如：高级瑜伽教练">
@@ -65,29 +77,35 @@
 
                     <div class="col-12 col-md-6" th:if="${editing}">
                         <label class="form-label">状态</label>
-                        <div>
-                            <span class="badge"
-                                  th:classappend="${coach.status == 1} ? 'text-bg-success' : 'text-bg-secondary'"
+                        <div class="d-flex align-items-center gap-2 flex-wrap" style="min-height:44px;">
+                            <span class="badge badge-dot"
+                                  th:classappend="${coach.status == 1} ? 'badge-on' : 'badge-off'"
                                   th:text="${coach.status == 1 ? '在职' : '离职'}">在职</span>
-                            <div class="form-text">状态变更请使用列表页的「停用 / 启用」按钮，停用时会同步下架名下课程。</div>
+                            <span class="form-text">状态变更请在列表页使用「停用 / 启用」，停用时会同步下架名下课程。</span>
                         </div>
                     </div>
+                </div>
 
+                <h2 class="form-section-title mt-4"><i class="bi bi-image"></i>头像与简介</h2>
+                <div class="row g-3">
                     <div class="col-12">
-                        <label class="form-label" for="avatarFile">头像</label>
+                        <label class="form-label" for="avatarFile">教练头像</label>
                         <input type="hidden" id="avatar" th:field="*{avatar}">
-                        <div class="d-flex flex-column flex-sm-row gap-2">
-                            <input type="file" class="form-control" id="avatarFile"
-                                   accept="image/jpeg,image/png,image/webp">
-                            <button type="button" class="btn btn-outline-primary flex-shrink-0" id="avatarUploadBtn">上传头像</button>
-                        </div>
-                        <div class="form-text">支持 jpg/jpeg/png/webp，不超过 2MB。</div>
-                        <span class="text-danger small" th:errors="*{avatar}"></span>
-                        <div>
-                            <img id="avatarPreview" th:src="${coach.avatar}" alt="头像预览"
-                                 class="mt-2 rounded-circle border"
-                                 th:classappend="${coach.avatar == null or coach.avatar.isEmpty()} ? 'd-none'"
-                                 style="width:88px;height:88px;object-fit:cover;">
+                        <div class="upload-field">
+                            <div class="d-flex flex-column flex-sm-row gap-2">
+                                <input type="file" class="form-control" id="avatarFile"
+                                       accept="image/jpeg,image/png,image/webp">
+                                <button type="button" class="btn btn-outline-primary flex-shrink-0" id="avatarUploadBtn">
+                                    <i class="bi bi-cloud-arrow-up"></i>上传头像
+                                </button>
+                            </div>
+                            <div class="upload-tip"><i class="bi bi-info-circle me-1"></i>支持 jpg / jpeg / png / webp，文件大小不超过 2MB。</div>
+                            <span class="text-danger small" th:errors="*{avatar}"></span>
+                            <div class="upload-current upload-avatar"
+                                 th:classappend="${coach.avatar == null or coach.avatar.isEmpty()} ? 'd-none'">
+                                <img id="avatarPreview" th:src="${coach.avatar}" alt="头像预览"
+                                     th:classappend="${coach.avatar == null or coach.avatar.isEmpty()} ? 'd-none'">
+                            </div>
                         </div>
                     </div>
 
@@ -95,15 +113,14 @@
                         <label class="form-label" for="intro">教练简介</label>
                         <textarea class="form-control" id="intro" rows="4" th:field="*{intro}"
                                   th:classappend="${#fields.hasErrors('intro')} ? 'is-invalid'"
-                                  placeholder="从业经历、擅长方向等"></textarea>
+                                  placeholder="从业经历、擅长方向、教学风格等"></textarea>
                         <span class="text-danger small" th:errors="*{intro}"></span>
                     </div>
+                </div>
 
-                    <div class="col-12 form-actions">
-                        <button type="submit" class="btn btn-primary px-4">保存</button>
-                        <button type="button" class="btn btn-outline-secondary px-4"
-                                onclick="history.back()">取消</button>
-                    </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check-lg"></i>保存</button>
+                    <button type="button" class="btn btn-outline-secondary px-4" onclick="history.back()">取消</button>
                 </div>
             </form>
         </div>
@@ -144,6 +161,10 @@
                         avatarInput.value = json.data.url;
                         preview.src = json.data.url;
                         preview.classList.remove('d-none');
+                        var box = preview.closest('.upload-current');
+                        if (box) {
+                            box.classList.remove('d-none');
+                        }
                         showAppToast('头像上传成功');
                     } else {
                         showAppToast(json.message || '上传失败', 'danger');
@@ -152,7 +173,7 @@
                 .catch(function () { showAppToast('上传失败，请重试', 'danger'); })
                 .finally(function () {
                     uploadBtn.disabled = false;
-                    uploadBtn.textContent = '上传头像';
+                    uploadBtn.innerHTML = '<i class="bi bi-cloud-arrow-up"></i>上传头像';
                 });
         });
     })();

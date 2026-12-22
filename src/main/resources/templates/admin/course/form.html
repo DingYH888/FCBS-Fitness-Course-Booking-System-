@@ -6,15 +6,25 @@
 
 <main class="container py-4 flex-grow-1">
     <div class="page-head">
-        <h1 class="h4 fw-bold mb-0" th:text="${editing ? '编辑课程' : '新增课程'}">新增课程</h1>
-        <a class="btn btn-outline-secondary" th:href="@{/admin/courses}">返回列表</a>
+        <div class="page-head-main">
+            <span class="page-icon"><i class="bi bi-calendar2-plus"></i></span>
+            <div>
+                <h1 th:text="${editing ? '编辑课程' : '新增课程'}">新增课程</h1>
+                <p class="page-subtitle" th:text="${editing ? '调整课程排期、容量与展示信息' : '填写课程信息并配置授课教练与时间'}">
+                    填写课程信息并配置授课教练与时间</p>
+            </div>
+        </div>
+        <a class="btn btn-outline-secondary" th:href="@{/admin/courses}">
+            <i class="bi bi-arrow-left"></i>返回列表
+        </a>
     </div>
 
-    <div class="card border-0">
-        <div class="card-body p-4">
+    <div class="card form-card">
+        <div class="card-body">
             <div th:replace="~{fragments/layout :: messages}"></div>
 
             <form method="post" th:action="@{${formAction}}" th:object="${course}">
+                <h2 class="form-section-title"><i class="bi bi-calendar2-range"></i>课程排期与容量</h2>
                 <div class="row g-3">
                     <div class="col-12 col-md-6">
                         <label class="form-label" for="name">课程名称 <span class="text-danger">*</span></label>
@@ -69,7 +79,7 @@
                     </div>
 
                     <div class="col-12 col-md-6" th:if="${!editing}">
-                        <label class="form-label" for="status">状态</label>
+                        <label class="form-label" for="status">上架状态</label>
                         <select class="form-select" id="status" th:field="*{status}">
                             <option th:each="opt : ${statusOptions}"
                                     th:value="${opt.value}" th:text="${opt.label}">已上架</option>
@@ -77,30 +87,37 @@
                     </div>
 
                     <div class="col-12 col-md-6" th:if="${editing}">
-                        <label class="form-label">状态</label>
-                        <div>
-                            <span class="badge"
-                                  th:classappend="${courseStatus == 1} ? 'text-bg-success' : 'text-bg-secondary'"
+                        <label class="form-label">上架状态</label>
+                        <div class="d-flex align-items-center gap-2 flex-wrap" style="min-height:44px;">
+                            <span class="badge badge-dot"
+                                  th:classappend="${courseStatus == 1} ? 'badge-on' : 'badge-off'"
                                   th:text="${courseStatus == 1 ? '已上架' : '已下架'}">已上架</span>
-                            <div class="form-text">状态变更请使用列表页的「上架 / 下架」按钮，上架时会校验教练在职与课程未结束。</div>
+                            <span class="form-text">状态变更请在列表页使用「上架 / 下架」，上架时会校验教练在职与课程未结束。</span>
                         </div>
                     </div>
+                </div>
 
+                <h2 class="form-section-title mt-4"><i class="bi bi-image"></i>课程展示</h2>
+                <div class="row g-3">
                     <div class="col-12">
                         <label class="form-label" for="imageFile">课程配图</label>
                         <input type="hidden" id="image" th:field="*{image}">
-                        <div class="d-flex flex-column flex-sm-row gap-2">
-                            <input type="file" class="form-control" id="imageFile"
-                                   accept="image/jpeg,image/png,image/webp">
-                            <button type="button" class="btn btn-outline-primary flex-shrink-0" id="imageUploadBtn">上传配图</button>
-                        </div>
-                        <div class="form-text">支持 jpg/jpeg/png/webp，不超过 2MB。</div>
-                        <span class="text-danger small" th:errors="*{image}"></span>
-                        <div>
-                            <img id="imagePreview" th:src="${course.image}" alt="配图预览"
-                                 class="mt-2 rounded border"
-                                 th:classappend="${course.image == null or course.image.isEmpty()} ? 'd-none'"
-                                 style="height:110px;object-fit:cover;">
+                        <div class="upload-field">
+                            <div class="d-flex flex-column flex-sm-row gap-2">
+                                <input type="file" class="form-control" id="imageFile"
+                                       accept="image/jpeg,image/png,image/webp">
+                                <button type="button" class="btn btn-outline-primary flex-shrink-0" id="imageUploadBtn">
+                                    <i class="bi bi-cloud-arrow-up"></i>上传配图
+                                </button>
+                            </div>
+                            <div class="upload-tip"><i class="bi bi-info-circle me-1"></i>支持 jpg / jpeg / png / webp，文件大小不超过 2MB，建议使用横版课程图。</div>
+                            <span class="text-danger small" th:errors="*{image}"></span>
+                            <div class="upload-current"
+                                 th:classappend="${course.image == null or course.image.isEmpty()} ? 'd-none'">
+                                <img id="imagePreview" th:src="${course.image}" alt="配图预览"
+                                     th:classappend="${course.image == null or course.image.isEmpty()} ? 'd-none'"
+                                     style="width:140px;height:88px;">
+                            </div>
                         </div>
                     </div>
 
@@ -108,15 +125,14 @@
                         <label class="form-label" for="intro">课程介绍</label>
                         <textarea class="form-control" id="intro" rows="5" th:field="*{intro}"
                                   th:classappend="${#fields.hasErrors('intro')} ? 'is-invalid'"
-                                  placeholder="课程内容、适合人群、注意事项等"></textarea>
+                                  placeholder="课程内容、适合人群、训练强度与注意事项等"></textarea>
                         <span class="text-danger small" th:errors="*{intro}"></span>
                     </div>
+                </div>
 
-                    <div class="col-12 form-actions">
-                        <button type="submit" class="btn btn-primary px-4">保存</button>
-                        <button type="button" class="btn btn-outline-secondary px-4"
-                                onclick="history.back()">取消</button>
-                    </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check-lg"></i>保存</button>
+                    <button type="button" class="btn btn-outline-secondary px-4" onclick="history.back()">取消</button>
                 </div>
             </form>
         </div>
@@ -157,6 +173,10 @@
                         imageInput.value = json.data.url;
                         preview.src = json.data.url;
                         preview.classList.remove('d-none');
+                        var box = preview.closest('.upload-current');
+                        if (box) {
+                            box.classList.remove('d-none');
+                        }
                         showAppToast('配图上传成功');
                     } else {
                         showAppToast(json.message || '上传失败', 'danger');
@@ -165,7 +185,7 @@
                 .catch(function () { showAppToast('上传失败，请重试', 'danger'); })
                 .finally(function () {
                     uploadBtn.disabled = false;
-                    uploadBtn.textContent = '上传配图';
+                    uploadBtn.innerHTML = '<i class="bi bi-cloud-arrow-up"></i>上传配图';
                 });
         });
     })();

@@ -78,7 +78,7 @@ CREATE TABLE course (
     capacity     INT          NOT NULL                COMMENT '课程总容量，必须大于 0',
     booked_count INT          NOT NULL DEFAULT 0      COMMENT '已预约人数（冗余计数，由预约/取消事务原子维护，需与预约表核对 NFR-03）',
     intro        TEXT                                 COMMENT '课程介绍',
-    image        VARCHAR(255)          DEFAULT NULL   COMMENT '课程配图相对路径，如 /uploads/course/yoga.jpg',
+    image        VARCHAR(255)          DEFAULT NULL   COMMENT '课程配图相对路径，如 /upload/course/course_01.jpg',
     status       TINYINT      NOT NULL DEFAULT 1      COMMENT '状态：1-已上架，0-已下架',
     create_time  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_time  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',

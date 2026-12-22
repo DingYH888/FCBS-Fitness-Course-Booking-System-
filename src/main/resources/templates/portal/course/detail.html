@@ -5,54 +5,77 @@
 <body class="d-flex flex-column min-vh-100">
 <div th:replace="~{fragments/layout :: portalNav('courses')}"></div>
 
-<main class="container py-4 flex-grow-1">
-    <a class="btn btn-outline-secondary btn-sm mb-3" th:href="@{/portal/courses}">← 返回课程列表</a>
+<main class="container py-4 py-lg-5 flex-grow-1">
+    <nav class="breadcrumb-line" aria-label="面包屑">
+        <a th:href="@{/portal/courses}"><i class="bi bi-arrow-left"></i>课程中心</a>
+        <span class="sep">/</span>
+        <span th:text="${course.name}">瑜伽基础课</span>
+    </nav>
 
-    <div class="card border-0 mb-4">
-        <div class="card-body p-4">
-            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
-                <h1 class="h3 fw-bold mb-0 detail-title" th:text="${course.name}">瑜伽基础课</h1>
-                <span class="badge fs-6"
+    <div class="detail-layout">
+        <!-- 左列：课程封面 + 课程介绍 -->
+        <div class="detail-col">
+            <div class="detail-cover-card">
+                <div class="detail-cover img-fallback">
+                    <img th:if="${course.image != null and !course.image.isEmpty()}"
+                         th:src="@{${course.image}}" alt="课程配图">
+                    <div th:unless="${course.image != null and !course.image.isEmpty()}" class="cover-placeholder">
+                        <i class="bi bi-activity"></i>
+                        <span>FITNESS CLASS</span>
+                    </div>
+                </div>
+                <span class="course-status"
                       th:classappend="${course.stateText == '可预约'
-                                       ? 'text-bg-success'
-                                       : (course.stateText == '已满' ? 'text-bg-danger' : 'text-bg-secondary')}"
+                                       ? 'status-available'
+                                       : (course.stateText == '已满' ? 'status-full' : 'status-ended')}"
                       th:text="${course.stateText}">可预约</span>
             </div>
 
-            <div class="row g-4">
-                <div class="col-12 col-lg-5">
-                    <div class="detail-cover img-fallback d-flex align-items-center justify-content-center">
-                        <img th:if="${course.image != null and !course.image.isEmpty()}"
-                             th:src="@{${course.image}}" alt="课程配图">
-                        <span th:unless="${course.image != null and !course.image.isEmpty()}"
-                              class="text-secondary">暂无配图</span>
-                    </div>
+            <div class="card content-card detail-intro-card">
+                <h2><i class="bi bi-card-text"></i>课程介绍</h2>
+                <p class="detail-intro" th:text="${course.intro} ?: '暂无介绍'">适合零基础学员的哈他瑜伽入门课程。</p>
+            </div>
+        </div>
+
+        <!-- 右列：预约面板 + 预约须知 -->
+        <div class="detail-col">
+            <div class="card booking-card detail-booking">
+                <span class="booking-eyebrow"><i class="bi bi-lightning-charge-fill"></i>课程预约</span>
+                <h1 class="detail-title" th:text="${course.name}">瑜伽基础课</h1>
+
+                <div class="detail-coach">
+                    <span class="avatar-initial"
+                          th:text="${#strings.substring(course.coachName, 0, 1)}">王</span>
+                    <span>
+                        <span class="coach-name" th:text="${course.coachName}">王老师</span>
+                        <span th:if="${course.coachTitle != null and !course.coachTitle.isEmpty()}"
+                              th:text="| · ${course.coachTitle}|"> · 高级瑜伽教练</span>
+                    </span>
                 </div>
 
-                <div class="col-12 col-lg-7">
-                    <dl class="row mb-0 detail-dl">
-                        <dt class="col-sm-3 text-secondary fw-normal">教练</dt>
-                        <dd class="col-sm-9 mb-3">
-                            <span th:text="${course.coachName}">王老师</span>
-                            <span th:if="${course.coachTitle != null and !course.coachTitle.isEmpty()}"
-                                  class="text-secondary" th:text="|· ${course.coachTitle}|">· 高级瑜伽教练</span>
-                        </dd>
+                <div class="booking-info">
+                    <div class="info-row">
+                        <span class="info-icon"><i class="bi bi-calendar3"></i></span>
+                        <div class="info-content">
+                            <small>上课时间</small>
+                            <span class="info-value"
+                                  th:text="|${#temporals.format(course.startTime, 'yyyy-MM-dd HH:mm')} - ${#temporals.format(course.endTime, 'HH:mm')}|">
+                                2026-12-15 19:00 - 20:00
+                            </span>
+                        </div>
+                    </div>
 
-                        <dt class="col-sm-3 text-secondary fw-normal">上课时间</dt>
-                        <dd class="col-sm-9 mb-3"
-                            th:text="|${#temporals.format(course.startTime, 'yyyy-MM-dd HH:mm')} ~ ${#temporals.format(course.endTime, 'HH:mm')}|">
-                            2026-12-15 19:00 ~ 20:00
-                        </dd>
-
-                        <dt class="col-sm-3 text-secondary fw-normal">课程容量</dt>
-                        <dd class="col-sm-9 mb-0"
-                            th:with="percent=${course.capacity != null and course.capacity > 0
-                                              ? (course.bookedCount * 100 / course.capacity) : 0}">
-                            <div class="d-flex justify-content-between small text-secondary mb-1">
-                                <span th:text="|已约 ${course.bookedCount} / 共 ${course.capacity}|">已约 8 / 共 20</span>
+                    <div class="info-row"
+                         th:with="percent=${course.capacity != null and course.capacity > 0
+                                           ? (course.bookedCount * 100 / course.capacity) : 0}">
+                        <span class="info-icon"><i class="bi bi-people"></i></span>
+                        <div class="info-content">
+                            <small>课程容量</small>
+                            <div class="capacity-row">
+                                <span th:text="|已约 ${course.bookedCount} 人 / 共 ${course.capacity} 人|">已约 8 人 / 共 20 人</span>
                                 <span th:text="${course.capacityText}">8/20</span>
                             </div>
-                            <div class="progress" role="progressbar" style="height:8px;"
+                            <div class="progress" role="progressbar"
                                  th:attr="aria-valuenow=${percent}" aria-valuemin="0" aria-valuemax="100">
                                 <div class="progress-bar"
                                      th:classappend="${course.stateText == '已满'
@@ -60,53 +83,76 @@
                                                       : (course.stateText == '已结束' ? 'bg-secondary' : 'bg-success')}"
                                      th:style="|width:${percent}%|"></div>
                             </div>
-                        </dd>
-                    </dl>
-                </div>
-            </div>
-        </div>
-    </div>
+                        </div>
+                    </div>
 
-    <div class="card border-0 mb-4">
-        <div class="card-body p-4">
-            <h2 class="h5 mb-3">课程介绍</h2>
-            <p class="mb-0 detail-intro" style="white-space: pre-wrap;"
-               th:text="${course.intro} ?: '暂无介绍'">适合零基础学员的哈他瑜伽入门课程。</p>
-        </div>
-    </div>
-
-    <div class="card border-0">
-        <div class="card-body p-4">
-            <div th:if="${myReservation != null}"
-                 class="alert alert-info d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
-                <div>
-                    <div class="fw-semibold">您已预约该课程</div>
-                    <div class="small"
-                         th:if="${myReservation.reserveTime != null}"
-                         th:text="|预约时间：${#temporals.format(myReservation.reserveTime, 'yyyy-MM-dd HH:mm')}|">
-                        预约时间：2026-12-15 10:00
+                    <div class="info-row">
+                        <span class="info-icon"><i class="bi bi-patch-check"></i></span>
+                        <div class="info-content">
+                            <small>预约状态</small>
+                            <span class="badge badge-dot"
+                                  th:classappend="${course.stateText == '可预约'
+                                                   ? 'status-available'
+                                                   : (course.stateText == '已满' ? 'status-full' : 'status-ended')}"
+                                  th:text="${course.stateText}">可预约</span>
+                        </div>
                     </div>
                 </div>
-                <form th:if="${myReservation.canCancel}" method="post" class="m-0"
-                      th:action="@{/portal/reservations/cancel/{id}(id=${myReservation.id})}"
-                      data-confirm="确定要取消该预约吗？">
-                    <button type="submit" class="btn btn-outline-danger">取消预约</button>
-                </form>
+
+                <div class="booking-action">
+                    <div th:if="${myReservation != null}" class="reserved-box">
+                        <div class="reserved-box-head">
+                            <i class="bi bi-check-circle-fill"></i>您已预约该课程
+                        </div>
+                        <div class="reserve-time" th:if="${myReservation.reserveTime != null}"
+                             th:text="|预约时间：${#temporals.format(myReservation.reserveTime, 'yyyy-MM-dd HH:mm')}|">
+                            预约时间：2026-12-15 10:00
+                        </div>
+                        <form th:if="${myReservation.canCancel}" method="post" class="m-0"
+                              th:action="@{/portal/reservations/cancel/{id}(id=${myReservation.id})}"
+                              data-confirm="确定要取消该预约吗？取消后名额将自动释放。">
+                            <button type="submit" class="btn btn-outline-danger">
+                                <i class="bi bi-x-circle"></i>取消预约
+                            </button>
+                        </form>
+                        <div th:if="${!myReservation.canCancel}" class="reserved-hint">
+                            <i class="bi bi-info-circle"></i>课程已开始，当前预约不可取消
+                        </div>
+                    </div>
+
+                    <div th:if="${myReservation == null}">
+                        <button th:if="${!course.available}" type="button" class="btn btn-secondary" disabled
+                                th:text="${course.stateText == '已满' ? '名额已满' : '课程已结束'}">名额已满</button>
+
+                        <form th:if="${course.available}" sec:authorize="isAuthenticated()"
+                              method="post" class="m-0"
+                              th:action="@{/portal/reservations/reserve/{id}(id=${course.id})}"
+                              data-confirm="确定要预约该课程吗？">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-lightning-charge-fill"></i>立即预约
+                            </button>
+                        </form>
+
+                        <a th:if="${course.available}" sec:authorize="!isAuthenticated()"
+                           class="btn btn-primary" th:href="@{/login}">
+                            <i class="bi bi-person-check"></i>登录后预约
+                        </a>
+                    </div>
+                </div>
+
+                <div class="booking-foot">
+                    <i class="bi bi-shield-check"></i>名额实时锁定 · 开课前可随时取消
+                </div>
             </div>
 
-            <div th:if="${myReservation == null}" class="d-flex flex-wrap gap-2">
-                <button th:if="${!course.available}" type="button" class="btn btn-secondary px-4" disabled
-                        th:text="${course.stateText == '已满' ? '名额已满' : '课程已结束'}">名额已满</button>
-
-                <form th:if="${course.available}" sec:authorize="isAuthenticated()"
-                      method="post" class="m-0"
-                      th:action="@{/portal/reservations/reserve/{id}(id=${course.id})}"
-                      data-confirm="确定要预约该课程吗？">
-                    <button type="submit" class="btn btn-primary px-4">立即预约</button>
-                </form>
-
-                <a th:if="${course.available}" sec:authorize="!isAuthenticated()"
-                   class="btn btn-primary px-4" th:href="@{/login}">登录后预约</a>
+            <div class="card content-card detail-notice-card">
+                <h2><i class="bi bi-info-circle"></i>预约须知</h2>
+                <ul class="notice-list">
+                    <li><i class="bi bi-check2-circle"></i><span>预约成功后名额将实时锁定，课程已约人数同步更新。</span></li>
+                    <li><i class="bi bi-check2-circle"></i><span>同一时段仅可预约一门课程，时间重叠的课程无法重复预约。</span></li>
+                    <li><i class="bi bi-check2-circle"></i><span>开课前可在“我的预约”中取消预约，取消后名额自动释放。</span></li>
+                    <li><i class="bi bi-check2-circle"></i><span>课程开始后不可取消，已取消记录仍会保留在历史记录中。</span></li>
+                </ul>
             </div>
         </div>
     </div>

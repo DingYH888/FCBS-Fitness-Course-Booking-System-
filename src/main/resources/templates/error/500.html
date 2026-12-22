@@ -4,16 +4,17 @@
 <body class="d-flex flex-column min-vh-100">
 <div th:replace="~{fragments/layout :: portalNav('')}"></div>
 
-<main class="auth-wrapper flex-grow-1">
-    <div class="card auth-card border-0 text-center">
-        <div class="card-body p-5">
-            <div class="error-code code-5xx">500</div>
-            <h1 class="h5 mt-3 mb-2">服务器内部错误</h1>
-            <p class="text-secondary small mb-0" th:text="${message} ?: '服务器开小差了，请稍后再试'">服务器开小差了，请稍后再试</p>
-            <div class="d-grid gap-2 d-sm-flex justify-content-sm-center mt-4">
-                <a class="btn btn-primary px-4" th:href="@{/}">返回首页</a>
-                <button type="button" class="btn btn-outline-secondary px-4" onclick="history.back()">返回上一页</button>
-            </div>
+<main class="error-shell">
+    <div class="error-card">
+        <span class="error-icon icon-danger"><i class="bi bi-cloud-slash"></i></span>
+        <div class="error-code code-5xx">500</div>
+        <h1>服务器内部错误</h1>
+        <p th:text="${message} ?: '服务器开小差了，请稍后再试'">服务器开小差了，请稍后再试</p>
+        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+            <a class="btn btn-primary px-4" th:href="@{/}"><i class="bi bi-house-door"></i>返回首页</a>
+            <button type="button" class="btn btn-outline-secondary px-4" onclick="history.back()">
+                <i class="bi bi-arrow-left"></i>返回上一页
+            </button>
         </div>
     </div>
 </main>

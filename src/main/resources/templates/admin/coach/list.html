@@ -6,72 +6,99 @@
 
 <main class="container py-4 flex-grow-1">
     <div class="page-head">
-        <h1 class="h4 fw-bold mb-0">教练管理</h1>
-        <a class="btn btn-primary" th:href="@{/admin/coaches/add}">+ 新增教练</a>
+        <div class="page-head-main">
+            <span class="page-icon"><i class="bi bi-people"></i></span>
+            <div>
+                <h1>教练管理</h1>
+                <p class="page-subtitle">维护教练资料与在职状态，停用教练会同步下架其名下已上架课程</p>
+            </div>
+        </div>
+        <a class="btn btn-primary" th:href="@{/admin/coaches/add}">
+            <i class="bi bi-plus-lg"></i>新增教练
+        </a>
     </div>
 
     <div th:replace="~{fragments/layout :: messages}"></div>
-    <div th:if="${param.success}" class="alert alert-success auto-dismiss">操作成功</div>
+    <div th:if="${param.success}" class="alert alert-success auto-dismiss" role="alert">
+        <i class="bi bi-check-circle-fill"></i><span>操作成功</span>
+    </div>
 
-    <div class="card toolbar-card border-0 mb-4">
+    <div class="card toolbar-card">
         <div class="card-body">
             <form class="row g-2 align-items-end" method="get" th:action="@{/admin/coaches}">
-                <div class="col-12 col-md-8">
+                <div class="col-12 col-md-5">
                     <label class="form-label" for="keyword">教练姓名</label>
-                    <input type="text" class="form-control" id="keyword" name="keyword"
-                           th:value="${keyword}" placeholder="支持姓名模糊搜索">
+                    <div class="input-icon">
+                        <i class="bi bi-search"></i>
+                        <input type="text" class="form-control" id="keyword" name="keyword"
+                               th:value="${keyword}" placeholder="输入教练姓名进行模糊搜索">
+                    </div>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="status">在职状态</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="" th:selected="${status == null}">全部状态</option>
+                        <option value="1" th:selected="${status != null and status == 1}">在职</option>
+                        <option value="0" th:selected="${status != null and status == 0}">离职</option>
+                    </select>
                 </div>
                 <div class="col-12 col-md-4 d-flex gap-2 filter-actions justify-content-md-end">
-                    <button type="submit" class="btn btn-outline-primary">搜索</button>
-                    <a class="btn btn-outline-secondary" th:href="@{/admin/coaches}">重置</a>
+                    <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i>搜索</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/admin/coaches}"><i class="bi bi-arrow-counterclockwise"></i>重置</a>
                 </div>
             </form>
         </div>
     </div>
 
-    <div class="card table-card border-0">
+    <div class="card table-card">
         <div class="table-responsive">
-            <table class="table data-table table-hover align-middle mb-0">
+            <table class="table data-table table-hover align-middle mb-0 responsive-table">
                 <thead>
                 <tr>
                     <th style="width:70px;">ID</th>
-                    <th>姓名</th>
+                    <th>教练</th>
                     <th>性别</th>
-                    <th>职称/专长</th>
-                    <th>电话</th>
+                    <th>职称 / 专长</th>
+                    <th>联系电话</th>
                     <th>状态</th>
-                    <th style="width:250px;">操作</th>
+                    <th style="width:300px;">操作</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:if="${page.records.empty}">
-                    <td colspan="7" class="text-center text-secondary py-5">暂无教练数据</td>
-                </tr>
-                <tr th:each="c : ${page.records}">
-                    <td class="text-secondary" th:text="${c.id}">1</td>
-                    <td>
-                        <div class="d-flex align-items-center gap-2">
-                            <img th:if="${c.avatar != null and !c.avatar.isEmpty()}" th:src="@{${c.avatar}}"
-                                 alt="头像" class="rounded-circle"
-                                 style="width:36px;height:36px;object-fit:cover;">
-                            <span th:unless="${c.avatar != null and !c.avatar.isEmpty()}"
-                                  class="bg-secondary-subtle text-secondary rounded-circle d-inline-flex align-items-center justify-content-center"
-                                  style="width:36px;height:36px;font-size:12px;">无</span>
-                            <span class="fw-semibold" th:text="${c.name}">王老师</span>
+                    <td colspan="7" class="text-center text-secondary py-5 cell-empty">
+                        <div class="empty-state" style="border:0;box-shadow:none;background:transparent;padding:2rem;">
+                            <span class="empty-icon"><i class="bi bi-person-plus"></i></span>
+                            <strong>暂无教练数据</strong>
+                            <p>点击右上角“新增教练”添加第一位授课教练。</p>
                         </div>
                     </td>
-                    <td th:text="${c.genderText}">女</td>
-                    <td th:text="${c.title} ?: '—'">高级瑜伽教练</td>
-                    <td th:text="${c.phone} ?: '—'">13900000001</td>
-                    <td>
-                        <span class="badge"
-                              th:classappend="${c.status == 1} ? 'text-bg-success' : 'text-bg-secondary'"
+                </tr>
+                <tr th:each="c : ${page.records}">
+                    <td data-label="ID" class="text-secondary" th:text="${c.id}">1</td>
+                    <td data-label="教练">
+                        <div class="cell-main">
+                            <img th:if="${c.avatar != null and !c.avatar.isEmpty()}" th:src="@{${c.avatar}}"
+                                 alt="教练头像" class="avatar-sm">
+                            <span th:unless="${c.avatar != null and !c.avatar.isEmpty()}"
+                                  class="avatar-initial" th:text="${#strings.substring(c.name, 0, 1)}">王</span>
+                            <span class="cell-title" th:text="${c.name}">王老师</span>
+                        </div>
+                    </td>
+                    <td data-label="性别" th:text="${c.genderText}">女</td>
+                    <td data-label="职称 / 专长" th:text="${c.title} ?: '—'">高级瑜伽教练</td>
+                    <td data-label="联系电话" th:text="${c.phone} ?: '—'">13900000001</td>
+                    <td data-label="状态">
+                        <span class="badge badge-dot"
+                              th:classappend="${c.status == 1 ? 'badge-on' : 'badge-off'}"
                               th:text="${c.statusText}">在职</span>
                     </td>
-                    <td>
+                    <td data-label="操作">
                         <div class="table-actions">
                             <a class="btn btn-sm btn-outline-primary"
-                               th:href="@{/admin/coaches/edit/{id}(id=${c.id})}">编辑</a>
+                               th:href="@{/admin/coaches/edit/{id}(id=${c.id})}">
+                                <i class="bi bi-pencil-square"></i>编辑
+                            </a>
                             <form class="d-inline" method="post"
                                   th:action="@{/admin/coaches/status/{id}(id=${c.id})}"
                                   th:attr="data-confirm=${c.status == 1
@@ -81,13 +108,17 @@
                                       : '确认启用该教练吗？'}">
                                 <input type="hidden" name="status" th:value="${c.status == 1 ? 0 : 1}">
                                 <button type="submit" class="btn btn-sm"
-                                        th:classappend="${c.status == 1} ? 'btn-outline-warning' : 'btn-outline-success'"
-                                        th:text="${c.status == 1 ? '停用' : '启用'}">停用</button>
+                                        th:classappend="${c.status == 1} ? 'btn-outline-warning' : 'btn-outline-success'">
+                                    <i class="bi" th:classappend="${c.status == 1 ? 'bi-pause-circle' : 'bi-play-circle'}"></i>
+                                    <span th:text="${c.status == 1 ? '停用' : '启用'}">停用</span>
+                                </button>
                             </form>
                             <form class="d-inline" method="post"
                                   th:action="@{/admin/coaches/delete/{id}(id=${c.id})}"
                                   th:attr="data-confirm=${'确认删除教练「' + c.name + '」？删除后不可恢复。'}">
-                                <button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash3"></i>删除
+                                </button>
                             </form>
                         </div>
                     </td>
@@ -98,9 +129,9 @@
     </div>
 
     <div class="mt-4"
-         th:with="baseUrl=${keyword != null and !keyword.isEmpty()
-                            ? '/admin/coaches?keyword=' + #uris.escapeQueryParam(keyword)
-                            : '/admin/coaches'}">
+         th:with="params=${(keyword != null and !keyword.isEmpty() ? 'keyword=' + #uris.escapeQueryParam(keyword) + '&' : '')
+                          + (status != null ? 'status=' + status + '&' : '')},
+                 baseUrl=${#strings.isEmpty(params) ? '/admin/coaches' : '/admin/coaches?' + params}">
         <div th:replace="~{fragments/layout :: pagination(${page}, ${baseUrl})}"></div>
     </div>
 </main>

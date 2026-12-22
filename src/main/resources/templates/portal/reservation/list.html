@@ -4,39 +4,46 @@
 <body class="d-flex flex-column min-vh-100">
 <div th:replace="~{fragments/layout :: portalNav('reservations')}"></div>
 
-<main class="container py-4 flex-grow-1"
+<main class="container py-4 py-lg-5 flex-grow-1"
       th:with="currentStatus=${param.status != null ? param.status[0] : 'all'}">
 
     <div class="page-head">
-        <h1 class="h3 fw-bold mb-0">我的预约</h1>
-        <a class="btn btn-outline-primary btn-sm" th:href="@{/portal/courses}">去预约课程</a>
+        <div class="page-head-main">
+            <span class="page-icon"><i class="bi bi-calendar2-check"></i></span>
+            <div>
+                <h1>我的预约</h1>
+                <p class="page-subtitle">查看已预约课程、上课时间与历史记录，开课前可随时取消</p>
+            </div>
+        </div>
+        <a class="btn btn-primary" th:href="@{/portal/courses}">
+            <i class="bi bi-plus-lg"></i>去预约课程
+        </a>
     </div>
 
-    <ul class="nav filter-pills">
-        <li class="nav-item">
-            <a class="nav-link" th:classappend="${currentStatus == 'all'} ? 'active'"
-               th:href="@{/portal/reservations}">全部</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" th:classappend="${currentStatus == 'reserved'} ? 'active'"
-               th:href="@{/portal/reservations(status='reserved')}">已预约</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" th:classappend="${currentStatus == 'completed'} ? 'active'"
-               th:href="@{/portal/reservations(status='completed')}">已完成</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" th:classappend="${currentStatus == 'cancelled'} ? 'active'"
-               th:href="@{/portal/reservations(status='cancelled')}">已取消</a>
-        </li>
-    </ul>
-
     <div th:replace="~{fragments/layout :: messages}"></div>
-    <div th:if="${param.success}" class="alert alert-success auto-dismiss" th:text="${param.success[0]}">预约成功</div>
+    <div th:if="${param.success}" class="alert alert-success auto-dismiss" role="alert">
+        <i class="bi bi-check-circle-fill"></i>
+        <span th:text="${param.success[0]}">预约成功</span>
+    </div>
 
-    <div class="card table-card record-card">
+    <div class="filter-pills">
+        <a class="filter-pill" th:classappend="${currentStatus == 'all'} ? 'active'"
+           th:href="@{/portal/reservations}"><i class="bi bi-grid"></i>全部</a>
+        <a class="filter-pill" th:classappend="${currentStatus == 'reserved'} ? 'active'"
+           th:href="@{/portal/reservations(status='reserved')}"><i class="bi bi-hourglass-split"></i>已预约</a>
+        <a class="filter-pill" th:classappend="${currentStatus == 'completed'} ? 'active'"
+           th:href="@{/portal/reservations(status='completed')}"><i class="bi bi-check2-circle"></i>已完成</a>
+        <a class="filter-pill" th:classappend="${currentStatus == 'cancelled'} ? 'active'"
+           th:href="@{/portal/reservations(status='cancelled')}"><i class="bi bi-x-circle"></i>已取消</a>
+    </div>
+
+    <div class="record-summary">
+        <i class="bi bi-list-ul"></i>当前筛选共 <strong th:text="${page.total}">0</strong> 条预约记录
+    </div>
+
+    <div class="card table-card">
         <div class="table-responsive">
-            <table class="table data-table table-hover align-middle mb-0">
+            <table class="table data-table table-hover align-middle mb-0 responsive-table">
                 <thead>
                 <tr>
                     <th style="width:64px;">序号</th>
@@ -45,46 +52,60 @@
                     <th>上课时间</th>
                     <th>预约时间</th>
                     <th>状态</th>
-                    <th style="width:120px;">操作</th>
+                    <th style="width:130px;">操作</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:if="${page.records.empty}">
-                    <td colspan="7" class="text-center text-secondary py-5">
-                        当前筛选条件下暂无预约记录，去 <a th:href="@{/portal/courses}">看看课程</a>
+                    <td colspan="7" class="text-center text-secondary py-5 cell-empty">
+                        <div class="py-3">
+                            <div class="empty-state" style="border:0;box-shadow:none;padding:1.5rem;background:transparent;">
+                                <span class="empty-icon"><i class="bi bi-calendar-x"></i></span>
+                                <strong>当前筛选条件下暂无预约记录</strong>
+                                <p>去课程中心挑选一节适合你的训练课程吧。</p>
+                                <a class="btn btn-primary btn-sm" th:href="@{/portal/courses}">浏览课程</a>
+                            </div>
+                        </div>
                     </td>
                 </tr>
                 <tr th:each="r, rStat : ${page.records}" th:attr="data-state=${r.stateText}">
-                    <td class="text-secondary" th:text="${rStat.count}">1</td>
-                    <td class="fw-semibold" th:text="${r.courseName}">瑜伽基础课</td>
-                    <td th:text="${r.coachName}">王老师</td>
-                    <td>
-                        <span th:text="${#temporals.format(r.startTime, 'yyyy-MM-dd HH:mm')}">2026-12-15 19:00</span>
-                        <span class="text-secondary"
-                              th:text="| ~ ${#temporals.format(r.endTime, 'HH:mm')}|"> ~ 20:00</span>
+                    <td data-label="序号" class="text-secondary" th:text="${rStat.count}">1</td>
+                    <td data-label="课程名称">
+                        <span class="cell-title" th:text="${r.courseName}">瑜伽基础课</span>
                     </td>
-                    <td class="small text-secondary"
-                        th:text="${#temporals.format(r.reserveTime, 'yyyy-MM-dd HH:mm')}">2026-12-13 10:00</td>
-                    <td>
-                        <span class="badge"
-                              th:classappend="${r.stateText == '已预约'
-                                               ? 'text-bg-primary'
-                                               : (r.stateText == '已完成'
-                                                  ? 'text-bg-secondary'
-                                                  : 'bg-secondary-subtle text-secondary border')}"
-                              th:text="${r.stateText}">已预约</span>
-                        <span th:if="${r.courseOfflineFlag}"
-                              class="badge bg-warning text-dark ms-1">该课程已下架</span>
-                        <div class="small text-secondary mt-1" th:if="${r.cancelTime != null}"
-                             th:text="|取消于 ${#temporals.format(r.cancelTime, 'yyyy-MM-dd HH:mm')}|">
-                            取消于 2026-12-15 10:00
+                    <td data-label="教练" th:text="${r.coachName}">王老师</td>
+                    <td data-label="上课时间">
+                        <div>
+                            <span th:text="${#temporals.format(r.startTime, 'yyyy-MM-dd HH:mm')}">2026-12-15 19:00</span>
+                            <span class="text-secondary"
+                                  th:text="| - ${#temporals.format(r.endTime, 'HH:mm')}|"> - 20:00</span>
                         </div>
                     </td>
-                    <td>
+                    <td data-label="预约时间" class="small text-secondary"
+                        th:text="${#temporals.format(r.reserveTime, 'yyyy-MM-dd HH:mm')}">2026-12-13 10:00</td>
+                    <td data-label="状态">
+                        <div>
+                            <span class="badge badge-dot"
+                                  th:classappend="${r.stateText == '已预约'
+                                                   ? 'badge-booked'
+                                                   : (r.stateText == '已完成' ? 'badge-done' : 'badge-cancelled')}"
+                                  th:text="${r.stateText}">已预约</span>
+                            <span th:if="${r.courseOfflineFlag}" class="badge badge-offline ms-1">
+                                <i class="bi bi-exclamation-triangle-fill"></i>该课程已下架
+                            </span>
+                            <div class="small text-secondary mt-1" th:if="${r.cancelTime != null}"
+                                 th:text="|取消于 ${#temporals.format(r.cancelTime, 'yyyy-MM-dd HH:mm')}|">
+                                取消于 2026-12-15 10:00
+                            </div>
+                        </div>
+                    </td>
+                    <td data-label="操作">
                         <form th:if="${r.canCancel}" method="post" class="m-0"
                               th:action="@{/portal/reservations/cancel/{id}(id=${r.id})}"
-                              data-confirm="确定要取消该预约吗？">
-                            <button type="submit" class="btn btn-sm btn-outline-danger">取消预约</button>
+                              data-confirm="确定要取消该预约吗？取消后名额将自动释放。">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-x-circle"></i>取消预约
+                            </button>
                         </form>
                         <span th:unless="${r.canCancel}" class="text-secondary small">—</span>
                     </td>

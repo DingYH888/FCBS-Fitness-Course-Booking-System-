@@ -4,813 +4,14 @@
 <head th:fragment="head(pageTitle)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#14532d">
+    <meta name="theme-color" content="#061713">
     <meta name="_csrf" th:content="${_csrf.token}">
     <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title th:text="${pageTitle} + ' · 健身课程预约管理系统'">健身课程预约管理系统</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <style>
-        /* ============ 设计变量：颜色 / 圆角 / 阴影 ============ */
-        :root {
-            --brand-50: #f0fdfa;
-            --brand-100: #ccfbf1;
-            --brand-200: #99f6e4;
-            --brand-500: #14b8a6;
-            --brand-600: #0d9488;
-            --brand-700: #0f766e;
-            --ink-900: #1f2937;
-            --ink-700: #475569;
-            --ink-500: #6b7280;
-            --line: #e5e7eb;
-            --surface: #f3f5f7;
-
-            --bs-primary: #14b8a6;
-            --bs-primary-rgb: 20, 184, 166;
-            --bs-body-bg: #f3f5f7;
-            --bs-body-color: #27303f;
-            --bs-border-radius: 12px;
-            --bs-link-color: #0d9488;
-            --bs-link-hover-color: #0f766e;
-        }
-
-        body {
-            font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-            background: var(--surface);
-            color: var(--ink-900);
-            font-size: .95rem;
-            line-height: 1.6;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        h1, h2, h3, h4, h5, h6 {
-            color: var(--ink-900);
-            font-weight: 700;
-            letter-spacing: -.01em;
-        }
-
-        main.container {
-            width: 100%;
-            max-width: 1200px;
-        }
-
-        /* ============ 按钮 ============ */
-        .btn {
-            --bs-btn-font-weight: 600;
-            --bs-btn-border-radius: 10px;
-            padding: .5rem 1rem;
-            transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
-        }
-
-        .btn-sm {
-            --bs-btn-padding-y: .32rem;
-            --bs-btn-padding-x: .7rem;
-            --bs-btn-font-size: .8125rem;
-            --bs-btn-border-radius: 8px;
-        }
-
-        .btn-primary {
-            --bs-btn-bg: var(--brand-600);
-            --bs-btn-border-color: var(--brand-600);
-            --bs-btn-hover-bg: var(--brand-700);
-            --bs-btn-hover-border-color: var(--brand-700);
-            --bs-btn-active-bg: var(--brand-700);
-            --bs-btn-active-border-color: var(--brand-700);
-            --bs-btn-disabled-bg: #99f6e4;
-            --bs-btn-disabled-border-color: #99f6e4;
-        }
-
-        .btn-primary:hover {
-            box-shadow: 0 6px 14px rgba(13, 148, 136, .22);
-        }
-
-        .btn-outline-primary {
-            --bs-btn-color: var(--brand-700);
-            --bs-btn-border-color: var(--brand-500);
-            --bs-btn-hover-bg: var(--brand-500);
-            --bs-btn-hover-border-color: var(--brand-500);
-            --bs-btn-active-bg: var(--brand-600);
-            --bs-btn-active-border-color: var(--brand-600);
-        }
-
-        .btn-outline-success {
-            --bs-btn-color: var(--brand-700);
-            --bs-btn-border-color: var(--brand-500);
-            --bs-btn-hover-bg: var(--brand-600);
-            --bs-btn-hover-border-color: var(--brand-600);
-            --bs-btn-active-bg: var(--brand-700);
-            --bs-btn-active-border-color: var(--brand-700);
-        }
-
-        .text-success {
-            color: var(--brand-600) !important;
-        }
-
-        .btn:focus-visible {
-            box-shadow: 0 0 0 .2rem rgba(20, 184, 166, .22);
-        }
-
-        /* ============ 顶部导航 ============ */
-        .app-navbar {
-            background: rgba(255, 255, 255, .97);
-            border-bottom: 1px solid var(--line);
-            min-height: 64px;
-            box-shadow: 0 2px 12px rgba(15, 23, 42, .035);
-        }
-
-        .app-navbar .container {
-            max-width: 1200px;
-        }
-
-        .app-navbar .navbar-brand {
-            color: var(--ink-900);
-            letter-spacing: .12em;
-            font-weight: 700;
-        }
-
-        .app-navbar .navbar-brand::after {
-            content: "";
-            display: inline-block;
-            width: 6px;
-            height: 6px;
-            margin-left: 6px;
-            border-radius: 50%;
-            background: var(--brand-500);
-            vertical-align: middle;
-        }
-
-        .app-navbar .navbar-nav .nav-link {
-            color: var(--ink-700);
-            padding: .5rem .85rem;
-            border-radius: 8px;
-            transition: color .18s ease, background-color .18s ease;
-        }
-
-        .app-navbar .navbar-nav .nav-link:hover {
-            color: var(--brand-700);
-            background: var(--brand-50);
-        }
-
-        .app-navbar .navbar-nav .nav-link.active {
-            color: var(--brand-700);
-            background: var(--brand-50);
-            font-weight: 600;
-        }
-
-        .app-navbar .navbar-text {
-            color: var(--ink-500);
-        }
-
-        .app-navbar .navbar-toggler {
-            border-color: var(--line);
-        }
-
-        .app-navbar .navbar-toggler-icon {
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23475569' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
-        }
-
-        .app-navbar .btn-outline-light {
-            color: var(--ink-700);
-            border-color: var(--line);
-            background: #fff;
-        }
-
-        .app-navbar .btn-outline-light:hover {
-            color: var(--brand-700);
-            border-color: var(--brand-200);
-            background: var(--brand-50);
-        }
-
-        .app-navbar .btn-light {
-            color: #fff;
-            border-color: var(--brand-600);
-            background: var(--brand-600);
-        }
-
-        .app-navbar .btn-light:hover {
-            color: #fff;
-            border-color: var(--brand-700);
-            background: var(--brand-700);
-        }
-
-        .app-navbar .btn-light.text-success {
-            color: #fff !important;
-        }
-
-        /* ============ 卡片 / 页面结构 ============ */
-        .card {
-            --bs-card-bg: #fff;
-            background-color: #fff;
-            border: 1px solid var(--line);
-            border-radius: 16px;
-            box-shadow: 0 6px 20px rgba(15, 23, 42, .045);
-        }
-
-        .toolbar-card {
-            box-shadow: 0 2px 10px rgba(15, 23, 42, .03);
-        }
-
-        .record-card {
-            border-top: 4px solid var(--brand-500);
-            box-shadow: 0 3px 12px rgba(15, 23, 42, .035);
-        }
-
-        .record-card .data-table thead th {
-            background: #f8fafb;
-        }
-
-        .page-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: .75rem;
-            margin-bottom: 1.25rem;
-        }
-
-        .page-head h1 {
-            margin-bottom: 0;
-            font-size: 1.5rem;
-            letter-spacing: -.015em;
-        }
-
-        @media (max-width: 767.98px) {
-            .page-head h1 {
-                font-size: 1.3rem;
-            }
-        }
-
-        .toolbar-card .card-body {
-            padding: 1rem 1.25rem;
-        }
-
-        .toolbar-card .form-label {
-            margin-bottom: .3rem;
-        }
-
-        .empty-state {
-            padding: 3rem 1.25rem;
-            text-align: center;
-            color: var(--ink-500);
-            background: #fff;
-            border: 1px dashed #cbd5e1;
-            border-radius: 16px;
-        }
-
-        .empty-state strong {
-            display: block;
-            margin-bottom: .25rem;
-            color: var(--ink-700);
-            font-size: 1rem;
-        }
-
-        /* ============ 表单 ============ */
-        .form-label {
-            margin-bottom: .4rem;
-            color: var(--ink-700);
-            font-size: .875rem;
-            font-weight: 600;
-        }
-
-        .form-control,
-        .form-select {
-            min-height: 42px;
-            border-color: #d1d5db;
-            border-radius: 10px;
-            color: var(--ink-900);
-            background-color: #fff;
-            transition: border-color .18s ease, box-shadow .18s ease;
-        }
-
-        .form-control::placeholder {
-            color: #9ca3af;
-        }
-
-        .form-control:focus,
-        .form-select:focus {
-            border-color: var(--brand-500);
-            box-shadow: 0 0 0 .2rem rgba(20, 184, 166, .16);
-        }
-
-        .form-control[type="file"] {
-            padding-top: .45rem;
-        }
-
-        textarea.form-control {
-            min-height: 110px;
-            resize: vertical;
-        }
-
-        .form-text {
-            color: var(--ink-500);
-            font-size: .78rem;
-        }
-
-        .form-check-input {
-            transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
-        }
-
-        .form-check-input:checked {
-            background-color: var(--brand-500);
-            border-color: var(--brand-500);
-        }
-
-        .form-check-input:focus {
-            border-color: var(--brand-200);
-            box-shadow: 0 0 0 .2rem rgba(20, 184, 166, .16);
-        }
-
-        .form-actions {
-            display: flex;
-            gap: .75rem;
-            padding-top: .5rem;
-        }
-
-        /* ============ 表格 ============ */
-        .table-card {
-            overflow: hidden;
-        }
-
-        .data-table {
-            min-width: 760px;
-            margin-bottom: 0;
-        }
-
-        .data-table > :not(caption) > * > * {
-            padding: .8rem 1rem;
-            vertical-align: middle;
-            white-space: nowrap;
-        }
-
-        .data-table thead th {
-            background: #f8fafb;
-            color: #5b6675;
-            font-size: .78rem;
-            font-weight: 600;
-            letter-spacing: .02em;
-            white-space: nowrap;
-            border-bottom: 1px solid var(--line);
-        }
-
-        .data-table tbody td {
-            border-color: #eef1f4;
-            font-size: .9rem;
-        }
-
-        .data-table .cell-wrap {
-            white-space: normal;
-            overflow-wrap: anywhere;
-        }
-
-        .data-table tbody tr {
-            transition: background-color .15s ease;
-        }
-
-        .data-table tbody tr:hover {
-            background: #f2fbf9;
-        }
-
-        .data-table.table-hover > tbody > tr:hover > * {
-            background-color: #f2fbf9;
-        }
-
-        .table-actions {
-            display: flex;
-            flex-wrap: nowrap;
-            gap: .35rem;
-        }
-
-        .table-actions form {
-            margin: 0;
-        }
-
-        .cell-note {
-            color: var(--ink-500);
-            font-size: .78rem;
-        }
-
-        /* ============ 徽标 ============ */
-        .badge {
-            padding: .42em .7em;
-            border-radius: 999px;
-            font-size: .72rem;
-            font-weight: 600;
-            letter-spacing: .01em;
-        }
-
-        .text-bg-success {
-            background-color: var(--brand-600) !important;
-        }
-
-        /* ============ 课程卡片 ============ */
-        .course-card {
-            border-color: var(--line);
-            box-shadow: 0 10px 26px rgba(15, 23, 42, .055);
-            transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-        }
-
-        .course-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--brand-200);
-            box-shadow: 0 18px 38px rgba(15, 23, 42, .10);
-        }
-
-        .course-cover {
-            position: relative;
-            height: 176px;
-            overflow: hidden;
-            border-radius: 15px 15px 0 0;
-            background: linear-gradient(135deg, #e2e8f0, #f1f5f9);
-        }
-
-        .course-cover img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        .course-title {
-            display: -webkit-box;
-            overflow: hidden;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            font-size: 1.05rem;
-            font-weight: 700;
-            line-height: 1.4;
-            overflow-wrap: anywhere;
-        }
-
-        .course-meta {
-            color: var(--ink-500);
-            font-size: .82rem;
-        }
-
-        .course-footer {
-            margin-top: auto;
-            padding-top: 1rem;
-        }
-
-        /* 图片加载失败时的占位 */
-        .img-fallback {
-            position: relative;
-        }
-
-        .img-fallback::after {
-            content: "暂无配图";
-            position: absolute;
-            inset: 0;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            color: #0d9488;
-            font-size: .8rem;
-            letter-spacing: .08em;
-            background: linear-gradient(135deg, #f0fdfa, #ccfbf1);
-        }
-
-        .img-fallback.is-broken::after {
-            display: flex;
-        }
-
-        .img-fallback.is-broken img {
-            visibility: hidden;
-        }
-
-        /* ============ 课程详情 ============ */
-        .detail-title {
-            overflow-wrap: anywhere;
-        }
-
-        .detail-cover {
-            min-height: 320px;
-            overflow: hidden;
-            border-radius: 16px;
-            background: linear-gradient(135deg, #e2e8f0, #f1f5f9);
-        }
-
-        .detail-cover img {
-            width: 100%;
-            height: 100%;
-            min-height: 320px;
-            object-fit: cover;
-            display: block;
-        }
-
-        .detail-dl dt {
-            color: var(--ink-500);
-            font-weight: 500;
-        }
-
-        .detail-dl dd {
-            color: var(--ink-900);
-        }
-
-        .detail-intro {
-            color: var(--ink-700);
-            line-height: 1.8;
-            overflow-wrap: anywhere;
-        }
-
-        /* ============ 预约筛选 / 统计 ============ */
-        .filter-pills {
-            display: flex;
-            flex-wrap: wrap;
-            gap: .5rem;
-            margin-bottom: 1rem;
-        }
-
-        .filter-pills .nav-link {
-            padding: .38rem .95rem;
-            border: 1px solid var(--line);
-            border-radius: 999px;
-            background: #fff;
-            color: var(--ink-700);
-            font-size: .875rem;
-            transition: color .18s ease, border-color .18s ease, background-color .18s ease;
-        }
-
-        .filter-pills .nav-link:hover {
-            border-color: var(--brand-200);
-            color: var(--brand-700);
-        }
-
-        .filter-pills .nav-link.active {
-            border-color: var(--brand-500);
-            background: var(--brand-500);
-            color: #fff;
-        }
-
-        .stat-card .card-body {
-            padding: 1.1rem 1.25rem;
-        }
-
-        .stat-label {
-            color: var(--ink-500);
-            font-size: .8rem;
-            margin-bottom: .3rem;
-        }
-
-        .stat-value {
-            font-size: 1.65rem;
-            font-weight: 700;
-            line-height: 1.2;
-            letter-spacing: -.02em;
-        }
-
-        .progress {
-            background-color: #e5e7eb;
-            border-radius: 999px;
-            overflow: hidden;
-        }
-
-        /* ============ 提示 / 弹窗 ============ */
-        .alert {
-            display: flex;
-            align-items: flex-start;
-            gap: .5rem;
-            padding: .85rem 1rem;
-            border: 0;
-            border-radius: 12px;
-            font-size: .9rem;
-        }
-
-        .alert .btn-close {
-            margin-left: auto;
-            padding: .55rem;
-        }
-
-        .alert-success {
-            background-color: var(--brand-50);
-            color: var(--brand-700);
-        }
-
-        .alert-danger {
-            background-color: #fef2f2;
-            color: #b91c1c;
-        }
-
-        .alert-warning {
-            background-color: #fffbeb;
-            color: #92400e;
-        }
-
-        .alert-info {
-            background-color: #eff6ff;
-            color: #1d4ed8;
-        }
-
-        /* 确认弹窗：居中、限高、适配小屏 */
-        #confirmModal .modal-dialog {
-            width: calc(100% - 2rem);
-            max-width: 420px;
-            margin: 1.25rem auto;
-        }
-
-        .modal-content {
-            display: flex;
-            flex-direction: column;
-            max-height: calc(100vh - 2.5rem);
-            border: 0;
-            border-radius: 16px;
-            box-shadow: 0 24px 60px rgba(15, 23, 42, .22);
-        }
-
-        .modal-header,
-        .modal-footer {
-            flex-shrink: 0;
-            border-color: var(--line);
-            padding: 1rem 1.25rem;
-        }
-
-        .modal-body {
-            padding: 1.25rem;
-            overflow-y: auto;
-            color: var(--ink-700);
-        }
-
-        @media (max-width: 575.98px) {
-            #confirmModal .modal-dialog {
-                width: calc(100% - 1.5rem);
-                margin: .75rem auto;
-            }
-
-            .modal-content {
-                max-height: calc(100vh - 1.5rem);
-            }
-        }
-
-        #appToast {
-            position: fixed;
-            top: 78px;
-            right: 1rem;
-            z-index: 1085;
-            display: flex;
-            flex-direction: column;
-            gap: .5rem;
-            width: min(360px, calc(100vw - 2rem));
-        }
-
-        #appToast .alert {
-            box-shadow: 0 12px 30px rgba(15, 23, 42, .16);
-            margin: 0;
-        }
-
-        /* ============ 分页 ============ */
-        .pagination {
-            gap: .25rem;
-            --bs-pagination-color: var(--ink-700);
-            --bs-pagination-hover-color: var(--brand-700);
-            --bs-pagination-hover-bg: var(--brand-50);
-            --bs-pagination-hover-border-color: var(--brand-200);
-            --bs-pagination-active-bg: var(--brand-600);
-            --bs-pagination-active-border-color: var(--brand-600);
-            --bs-pagination-disabled-color: #cbd5e1;
-        }
-
-        .page-link {
-            min-width: 34px;
-            border-radius: 8px;
-            border-color: var(--line);
-            text-align: center;
-            transition: color .18s ease, background-color .18s ease, border-color .18s ease;
-        }
-
-        .page-item.disabled .page-link {
-            color: #94a3b8;
-            background: #f8fafc;
-            border-color: #eef1f4;
-        }
-
-        /* ============ 登录 / 注册 / 错误页 ============ */
-        .auth-wrapper {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: calc(100vh - 64px);
-            padding: 2.5rem 1rem;
-            background:
-                radial-gradient(circle at 12% 12%, rgba(20, 184, 166, .10), transparent 42%),
-                radial-gradient(circle at 88% 82%, rgba(13, 148, 136, .07), transparent 40%);
-        }
-
-        .auth-card {
-            width: 100%;
-            max-width: 440px;
-        }
-
-        .auth-card .card-body {
-            padding: 2.25rem;
-        }
-
-        .brand-mark {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 56px;
-            height: 56px;
-            border-radius: 16px;
-            background: linear-gradient(135deg, var(--brand-500), var(--brand-700));
-            color: #fff;
-            font-weight: 700;
-            letter-spacing: .04em;
-        }
-
-        .error-code {
-            font-size: 3.5rem;
-            font-weight: 700;
-            line-height: 1;
-            letter-spacing: -.04em;
-        }
-
-        .error-code.code-4xx {
-            color: var(--brand-600);
-        }
-
-        .error-code.code-5xx {
-            color: #ef4444;
-        }
-
-        footer.app-footer {
-            margin-top: auto;
-            padding-top: 1.25rem;
-            padding-bottom: 1.25rem;
-            border-top: 1px solid var(--line);
-            color: var(--ink-500);
-            background: #fff;
-        }
-
-        /* ============ 响应式 ============ */
-        @media (max-width: 991.98px) {
-            .app-navbar .navbar-collapse {
-                padding-top: .75rem;
-            }
-
-            .app-navbar .navbar-nav {
-                gap: .15rem;
-            }
-
-            .app-navbar .navbar-nav .nav-link {
-                padding: .5rem .75rem;
-            }
-        }
-
-        @media (max-width: 767.98px) {
-            main.container {
-                padding-top: 1.25rem !important;
-                padding-bottom: 1.25rem !important;
-            }
-
-            .page-head {
-                align-items: flex-start;
-            }
-
-            .toolbar-card .filter-actions {
-                width: 100%;
-            }
-
-            .toolbar-card .filter-actions .btn {
-                flex: 1;
-            }
-
-            .detail-cover,
-            .detail-cover img {
-                min-height: 220px;
-            }
-
-            .auth-card .card-body {
-                padding: 1.5rem;
-            }
-
-            .stat-value {
-                font-size: 1.4rem;
-            }
-
-            .table-card::before {
-                content: "左右滑动查看完整表格";
-                display: block;
-                padding: .55rem 1rem;
-                color: var(--ink-500);
-                font-size: .75rem;
-                background: #fff;
-                border-bottom: 1px solid var(--line);
-            }
-        }
-
-        @media (max-width: 575.98px) {
-            .form-actions {
-                flex-direction: column-reverse;
-            }
-
-            .form-actions .btn {
-                width: 100%;
-            }
-
-            #appToast {
-                top: 72px;
-            }
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/vendor/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/vendor/bootstrap-icons/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/vendor/bootstrap.bundle.min.js}"></script>
 </head>
 <body>
 
@@ -818,7 +19,10 @@
 <th:block th:fragment="portalNav(active)">
     <nav class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top">
         <div class="container">
-            <a class="navbar-brand" th:href="@{/portal/courses}">FITNESS</a>
+            <a class="navbar-brand" th:href="@{/portal/courses}">
+                <span class="brand-mark"><i class="bi bi-activity"></i></span>
+                <span class="brand-text">FITNESS<small>健身课程预约</small></span>
+            </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#portalNavbar"
                     aria-controls="portalNavbar" aria-expanded="false" aria-label="切换导航">
                 <span class="navbar-toggler-icon"></span>
@@ -826,28 +30,38 @@
             <div class="collapse navbar-collapse" id="portalNavbar">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link" th:classappend="${active == 'home'} ? 'active'" th:href="@{/}">首页</a>
-                    </li>
-                    <li class="nav-item">
                         <a class="nav-link" th:classappend="${active == 'courses'} ? 'active'"
-                           th:href="@{/portal/courses}">课程</a>
+                           th:href="@{/portal/courses}"><i class="bi bi-grid-1x2 me-1"></i>课程中心</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" th:classappend="${active == 'reservations'} ? 'active'"
-                           th:href="@{/portal/reservations}">我的预约</a>
+                           th:href="@{/portal/reservations}"><i class="bi bi-calendar2-check me-1"></i>我的预约</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link" th:href="@{/admin/coaches}"><i class="bi bi-speedometer2 me-1"></i>管理后台</a>
                     </li>
                 </ul>
-                <div class="d-flex align-items-center gap-2">
+                <div class="navbar-right">
                     <th:block sec:authorize="isAuthenticated()">
-                        <span class="navbar-text small"
-                              th:text="${(#authentication.principal.sysUser.role == 'ADMIN' ? '管理员' : '学员') + ' ' + (#authentication.principal.realName ?: #authentication.principal.username)}">学员 张三</span>
-                        <form th:action="@{/logout}" method="post" class="m-0">
-                            <button type="submit" class="btn btn-outline-light btn-sm">退出</button>
-                        </form>
+                        <div class="user-chip">
+                            <span class="user-avatar"
+                                  th:text="${#strings.substring((#authentication.principal.realName ?: #authentication.principal.username), 0, 1)}">学</span>
+                            <span class="user-meta">
+                                <span class="user-name"
+                                      th:text="${#authentication.principal.realName ?: #authentication.principal.username}">学员小李</span>
+                                <span class="user-role"
+                                      th:text="${#authentication.principal.sysUser.role == 'ADMIN' ? '管理员' : '学员'}">学员</span>
+                            </span>
+                            <form th:action="@{/logout}" method="post" class="m-0">
+                                <button type="submit" class="btn-nav-icon" title="退出登录" aria-label="退出登录">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                </button>
+                            </form>
+                        </div>
                     </th:block>
                     <th:block sec:authorize="!isAuthenticated()">
-                        <a class="btn btn-outline-light btn-sm" th:href="@{/login}">登录</a>
-                        <a class="btn btn-light btn-sm text-success" th:href="@{/register}">注册</a>
+                        <a class="btn-nav-ghost" th:href="@{/login}"><i class="bi bi-person"></i>登录</a>
+                        <a class="btn-nav-solid" th:href="@{/register}"><i class="bi bi-person-plus"></i>注册</a>
                     </th:block>
                 </div>
             </div>
@@ -860,7 +74,10 @@
 <th:block th:fragment="adminNav(active)">
     <nav class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top">
         <div class="container">
-            <a class="navbar-brand" th:href="@{/admin/coaches}">FITNESS 管理后台</a>
+            <a class="navbar-brand" th:href="@{/admin/coaches}">
+                <span class="brand-mark"><i class="bi bi-activity"></i></span>
+                <span class="brand-text">FITNESS<small>管理后台</small></span>
+            </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar"
                     aria-controls="adminNavbar" aria-expanded="false" aria-label="切换导航">
                 <span class="navbar-toggler-icon"></span>
@@ -869,22 +86,33 @@
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
                         <a class="nav-link" th:classappend="${active == 'coaches'} ? 'active'"
-                           th:href="@{/admin/coaches}">教练管理</a>
+                           th:href="@{/admin/coaches}"><i class="bi bi-people me-1"></i>教练管理</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" th:classappend="${active == 'courses'} ? 'active'"
-                           th:href="@{/admin/courses}">课程管理</a>
+                           th:href="@{/admin/courses}"><i class="bi bi-calendar2-week me-1"></i>课程管理</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" th:classappend="${active == 'reservations'} ? 'active'"
-                           th:href="@{/admin/reservations}">预约管理</a>
+                           th:href="@{/admin/reservations}"><i class="bi bi-clipboard2-check me-1"></i>预约管理</a>
                     </li>
                 </ul>
-                <div class="d-flex align-items-center gap-2">
-                    <span class="navbar-text small">管理员 <span sec:authentication="name">admin</span></span>
-                    <form th:action="@{/logout}" method="post" class="m-0">
-                        <button type="submit" class="btn btn-outline-light btn-sm">退出</button>
-                    </form>
+                <div class="navbar-right">
+                    <a class="btn-nav-ghost" th:href="@{/portal/courses}">
+                        <i class="bi bi-box-arrow-up-right"></i>前台首页
+                    </a>
+                    <div class="user-chip">
+                        <span class="user-avatar"><i class="bi bi-shield-lock-fill" style="font-size:.8rem;"></i></span>
+                        <span class="user-meta">
+                            <span class="user-name" sec:authentication="name">admin</span>
+                            <span class="user-role">管理员</span>
+                        </span>
+                        <form th:action="@{/logout}" method="post" class="m-0">
+                            <button type="submit" class="btn-nav-icon" title="退出登录" aria-label="退出登录">
+                                <i class="bi bi-box-arrow-right"></i>
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -895,18 +123,22 @@
 <!-- 全局消息提示 -->
 <div th:fragment="messages">
     <div th:if="${success}" class="alert alert-success alert-dismissible fade show auto-dismiss" role="alert">
+        <i class="bi bi-check-circle-fill"></i>
         <span th:text="${success}">操作成功</span>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
     </div>
     <div th:if="${error}" class="alert alert-danger alert-dismissible fade show auto-dismiss" role="alert">
+        <i class="bi bi-exclamation-circle-fill"></i>
         <span th:text="${error}">操作失败</span>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
     </div>
     <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show auto-dismiss" role="alert">
+        <i class="bi bi-exclamation-circle-fill"></i>
         <span>用户名或密码错误</span>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
     </div>
     <div th:if="${param.logout}" class="alert alert-success alert-dismissible fade show auto-dismiss" role="alert">
+        <i class="bi bi-check-circle-fill"></i>
         <span>已安全退出</span>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
     </div>
@@ -916,7 +148,8 @@
 <nav th:fragment="pagination(page, baseUrl)" th:if="${page != null and page.pages > 0}" aria-label="分页">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
         <span class="text-secondary small">
-            第 <strong th:text="${page.current}">1</strong> 页，共 <strong th:text="${page.total}">0</strong> 条
+            第 <strong th:text="${page.current}">1</strong> 页 / 共 <strong th:text="${page.pages}">1</strong> 页，
+            合计 <strong th:text="${page.total}">0</strong> 条记录
         </span>
         <ul class="pagination pagination-sm mb-0"
             th:with="total=${page.pages},
@@ -925,7 +158,9 @@
                      sep=${#strings.contains(baseUrl ?: '', '?') ? '&amp;' : '?'}">
             <li class="page-item" th:classappend="${page.current le 1} ? 'disabled'">
                 <a class="page-link"
-                   th:href="${page.current le 1 ? '#' : baseUrl + sep + 'page=' + (page.current - 1) + '&amp;size=' + page.size}">上一页</a>
+                   th:href="${page.current le 1 ? '#' : baseUrl + sep + 'page=' + (page.current - 1) + '&amp;size=' + page.size}">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
             </li>
             <li class="page-item" th:each="i : ${#numbers.sequence(start, end)}"
                 th:classappend="${i == page.current} ? 'active'">
@@ -934,7 +169,9 @@
             </li>
             <li class="page-item" th:classappend="${page.current ge total} ? 'disabled'">
                 <a class="page-link"
-                   th:href="${page.current ge total ? '#' : baseUrl + sep + 'page=' + (page.current + 1) + '&amp;size=' + page.size}">下一页</a>
+                   th:href="${page.current ge total ? '#' : baseUrl + sep + 'page=' + (page.current + 1) + '&amp;size=' + page.size}">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
             </li>
         </ul>
     </div>
@@ -948,7 +185,9 @@
         <div class="modal-dialog modal-dialog-centered modal-sm">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2 class="modal-title h6 mb-0" id="confirmModalTitle">操作确认</h2>
+                    <h2 class="modal-title h6 mb-0" id="confirmModalTitle">
+                        <i class="bi bi-question-circle me-1 text-success"></i>操作确认
+                    </h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
                 </div>
                 <div class="modal-body" id="confirmModalBody">确定执行该操作吗？</div>
@@ -962,14 +201,26 @@
 
     <script>
         (function () {
-            // 图片加载失败：隐藏图片并显示统一占位
+            // 图片加载失败：隐藏图片并插入统一的品牌占位卡片
             document.addEventListener('error', function (event) {
                 var target = event.target;
                 if (target && target.tagName === 'IMG') {
-                    target.classList.add('d-none');
                     var box = target.closest('.img-fallback');
-                    if (box) {
-                        box.classList.add('is-broken');
+                    if (!box) {
+                        target.classList.add('d-none');
+                        return;
+                    }
+                    box.classList.add('is-broken');
+                    if (!box.querySelector('.cover-placeholder')) {
+                        var placeholder = document.createElement('div');
+                        placeholder.className = 'cover-placeholder';
+                        var icon = document.createElement('i');
+                        icon.className = 'bi bi-activity';
+                        var label = document.createElement('span');
+                        label.textContent = 'FITNESS CLASS';
+                        placeholder.appendChild(icon);
+                        placeholder.appendChild(label);
+                        box.appendChild(placeholder);
                     }
                 }
             }, true);
@@ -980,10 +231,17 @@
                 if (!box) {
                     return;
                 }
+                var kind = type || 'success';
                 var el = document.createElement('div');
-                el.className = 'alert alert-' + (type || 'success') + ' app-toast';
+                el.className = 'alert alert-' + kind + ' app-toast';
                 el.setAttribute('role', 'alert');
-                el.textContent = message;
+                var icon = document.createElement('i');
+                icon.className = 'bi ' + (kind === 'danger' ? 'bi-exclamation-circle-fill'
+                    : (kind === 'warning' ? 'bi-exclamation-triangle-fill' : 'bi-check-circle-fill'));
+                var span = document.createElement('span');
+                span.textContent = message;
+                el.appendChild(icon);
+                el.appendChild(span);
                 box.appendChild(el);
                 setTimeout(function () {
                     el.style.transition = 'opacity .3s ease';
@@ -1095,8 +353,19 @@
     </script>
 </div>
 
-<footer th:fragment="footer" class="text-center text-secondary small py-4 app-footer">
-    © 2026 FITNESS · 健身课程预约管理系统
+<footer th:fragment="footer" class="app-footer">
+    <div class="container footer-inner">
+        <div class="footer-brand">
+            <span class="brand-mark brand-mark-sm"><i class="bi bi-activity"></i></span>
+            <span>FITNESS<small>健身课程预约管理系统</small></span>
+        </div>
+        <div class="footer-links">
+            <a th:href="@{/portal/courses}">课程中心</a>
+            <a th:href="@{/portal/reservations}">我的预约</a>
+            <a th:href="@{/login}">登录</a>
+        </div>
+        <div class="footer-copy">© 2026 FITNESS · 专业团课在线预约平台</div>
+    </div>
 </footer>
 
 </body>

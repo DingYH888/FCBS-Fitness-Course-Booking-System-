@@ -6,25 +6,38 @@
 
 <main class="container py-4 flex-grow-1">
     <div class="page-head">
-        <h1 class="h4 fw-bold mb-0">课程管理</h1>
-        <a class="btn btn-primary" th:href="@{/admin/courses/add}">+ 新增课程</a>
+        <div class="page-head-main">
+            <span class="page-icon"><i class="bi bi-calendar2-week"></i></span>
+            <div>
+                <h1>课程管理</h1>
+                <p class="page-subtitle">维护课程排期、授课教练、容量与上下架状态，实时掌握报名进度</p>
+            </div>
+        </div>
+        <a class="btn btn-primary" th:href="@{/admin/courses/add}">
+            <i class="bi bi-plus-lg"></i>新增课程
+        </a>
     </div>
 
     <div th:replace="~{fragments/layout :: messages}"></div>
-    <div th:if="${param.success}" class="alert alert-success auto-dismiss">操作成功</div>
+    <div th:if="${param.success}" class="alert alert-success auto-dismiss" role="alert">
+        <i class="bi bi-check-circle-fill"></i><span>操作成功</span>
+    </div>
 
-    <div class="card toolbar-card border-0 mb-4">
+    <div class="card toolbar-card">
         <div class="card-body">
             <form class="row g-2 align-items-end" method="get" th:action="@{/admin/courses}">
                 <div class="col-12 col-md-3">
                     <label class="form-label" for="keyword">课程名称</label>
-                    <input type="text" class="form-control" id="keyword" name="keyword"
-                           th:value="${keyword}" placeholder="支持名称模糊搜索">
+                    <div class="input-icon">
+                        <i class="bi bi-search"></i>
+                        <input type="text" class="form-control" id="keyword" name="keyword"
+                               th:value="${keyword}" placeholder="输入课程名称搜索">
+                    </div>
                 </div>
                 <div class="col-12 col-md-3">
-                    <label class="form-label" for="status">状态</label>
+                    <label class="form-label" for="status">上架状态</label>
                     <select class="form-select" id="status" name="status">
-                        <option value="" th:selected="${status == null}">全部</option>
+                        <option value="" th:selected="${status == null}">全部状态</option>
                         <option value="1" th:selected="${status != null and status == 1}">已上架</option>
                         <option value="0" th:selected="${status != null and status == 0}">已下架</option>
                     </select>
@@ -32,61 +45,87 @@
                 <div class="col-12 col-md-3">
                     <label class="form-label" for="coachId">授课教练</label>
                     <select class="form-select" id="coachId" name="coachId">
-                        <option value="" th:selected="${coachId == null}">全部</option>
+                        <option value="" th:selected="${coachId == null}">全部教练</option>
                         <option th:each="opt : ${coachOptions}" th:value="${opt.id}" th:text="${opt.name}"
                                 th:selected="${coachId != null and coachId == opt.id}">王老师</option>
                     </select>
                 </div>
                 <div class="col-12 col-md-3 d-flex gap-2 filter-actions justify-content-md-end">
-                    <button type="submit" class="btn btn-outline-primary">搜索</button>
-                    <a class="btn btn-outline-secondary" th:href="@{/admin/courses}">重置</a>
+                    <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i>搜索</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/admin/courses}"><i class="bi bi-arrow-counterclockwise"></i>重置</a>
                 </div>
             </form>
         </div>
     </div>
 
-    <div class="card table-card border-0">
+    <div class="card table-card">
         <div class="table-responsive">
-            <table class="table data-table table-hover align-middle mb-0">
+            <table class="table data-table table-hover align-middle mb-0 responsive-table">
                 <thead>
                 <tr>
                     <th style="width:64px;">ID</th>
                     <th>课程名称</th>
                     <th>教练</th>
                     <th>上课时间</th>
-                    <th style="width:110px;">已约/容量</th>
+                    <th style="width:140px;">已约 / 容量</th>
                     <th>状态</th>
-                    <th style="width:250px;">操作</th>
+                    <th style="width:310px;">操作</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:if="${page.records.empty}">
-                    <td colspan="7" class="text-center text-secondary py-5">暂无课程数据</td>
+                    <td colspan="7" class="text-center text-secondary py-5 cell-empty">
+                        <div class="empty-state" style="border:0;box-shadow:none;background:transparent;padding:2rem;">
+                            <span class="empty-icon"><i class="bi bi-calendar-plus"></i></span>
+                            <strong>暂无课程数据</strong>
+                            <p>点击右上角“新增课程”发布第一门课程。</p>
+                        </div>
+                    </td>
                 </tr>
-                <tr th:each="c : ${page.records}">
-                    <td class="text-secondary" th:text="${c.id}">1</td>
-                    <td class="fw-semibold" th:text="${c.name}">瑜伽基础课</td>
-                    <td th:text="${c.coachName}">王老师</td>
-                    <td>
+                <tr th:each="c : ${page.records}"
+                    th:with="pct=${c.capacity != null and c.capacity > 0 ? (c.bookedCount * 100 / c.capacity) : 0}">
+                    <td data-label="ID" class="text-secondary" th:text="${c.id}">1</td>
+                    <td data-label="课程名称">
+                        <div class="cell-main">
+                            <img th:if="${c.image != null and !c.image.isEmpty()}" th:src="@{${c.image}}"
+                                 alt="课程配图" class="thumb">
+                            <span th:unless="${c.image != null and !c.image.isEmpty()}" class="thumb-placeholder">
+                                <i class="bi bi-activity"></i>
+                            </span>
+                            <span class="cell-title" th:text="${c.name}">瑜伽基础课</span>
+                        </div>
+                    </td>
+                    <td data-label="教练" th:text="${c.coachName}">王老师</td>
+                    <td data-label="上课时间">
                         <div>
                             <span th:text="${#temporals.format(c.startTime, 'yyyy-MM-dd HH:mm')}">2026-12-15 19:00</span>
                             <span class="text-secondary"
-                                  th:text="| ~ ${#temporals.format(c.endTime, 'HH:mm')}|"> ~ 20:00</span>
+                                  th:text="| - ${#temporals.format(c.endTime, 'HH:mm')}|"> - 20:00</span>
                         </div>
                     </td>
-                    <td>
-                        <span th:classappend="${c.bookedCount >= c.capacity} ? 'text-danger fw-semibold'"
-                              th:text="|${c.bookedCount}/${c.capacity}|">1/20</span>
+                    <td data-label="已约 / 容量">
+                        <div class="capacity-cell">
+                            <span th:classappend="${c.bookedCount >= c.capacity} ? 'text-danger fw-semibold'"
+                                  th:text="|${c.bookedCount} / ${c.capacity}|">1 / 20</span>
+                            <div class="progress" role="progressbar"
+                                 th:attr="aria-valuenow=${pct}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar"
+                                     th:classappend="${c.bookedCount >= c.capacity ? 'bg-danger' : 'bg-success'}"
+                                     th:style="|width:${pct}%|"></div>
+                            </div>
+                        </div>
                     </td>
-                    <td>
-                        <span class="badge"
-                              th:classappend="${c.status == 1} ? 'text-bg-success' : 'text-bg-secondary'"
+                    <td data-label="状态">
+                        <span class="badge badge-dot"
+                              th:classappend="${c.status == 1 ? 'badge-on' : 'badge-off'}"
                               th:text="${c.statusText}">已上架</span>
                     </td>
-                    <td>
+                    <td data-label="操作">
                         <div class="table-actions">
                             <a class="btn btn-sm btn-outline-primary"
-                               th:href="@{/admin/courses/edit/{id}(id=${c.id})}">编辑</a>
+                               th:href="@{/admin/courses/edit/{id}(id=${c.id})}">
+                                <i class="bi bi-pencil-square"></i>编辑
+                            </a>
                             <form class="d-inline" method="post"
                                   th:action="@{/admin/courses/status/{id}(id=${c.id})}"
                                   th:attr="data-confirm=${c.status == 1
@@ -94,13 +133,17 @@
                                       : '确认上架该课程？上架前会校验教练在职且课程未结束。'}">
                                 <input type="hidden" name="status" th:value="${c.status == 1 ? 0 : 1}">
                                 <button type="submit" class="btn btn-sm"
-                                        th:classappend="${c.status == 1} ? 'btn-outline-warning' : 'btn-outline-success'"
-                                        th:text="${c.status == 1 ? '下架' : '上架'}">下架</button>
+                                        th:classappend="${c.status == 1} ? 'btn-outline-warning' : 'btn-outline-success'">
+                                    <i class="bi" th:classappend="${c.status == 1 ? 'bi-arrow-down-circle' : 'bi-arrow-up-circle'}"></i>
+                                    <span th:text="${c.status == 1 ? '下架' : '上架'}">下架</span>
+                                </button>
                             </form>
                             <form class="d-inline" method="post"
                                   th:action="@{/admin/courses/delete/{id}(id=${c.id})}"
                                   th:attr="data-confirm=${'确认删除课程「' + c.name + '」？删除后不可恢复。'}">
-                                <button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash3"></i>删除
+                                </button>
                             </form>
                         </div>
                     </td>

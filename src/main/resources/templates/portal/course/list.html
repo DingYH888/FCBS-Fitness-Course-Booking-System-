@@ -4,99 +4,133 @@
 <body class="d-flex flex-column min-vh-100">
 <div th:replace="~{fragments/layout :: portalNav('courses')}"></div>
 
-<main class="container py-4 flex-grow-1"
+<main class="flex-grow-1"
       th:with="baseUrl=${keyword != null and !keyword.isEmpty()
                          ? '/portal/courses?keyword=' + #uris.escapeQueryParam(keyword)
                          : '/portal/courses'}">
 
-    <div class="page-head align-items-end">
-        <div>
-            <h1 class="h3 fw-bold mb-1">健身课程</h1>
-            <p class="text-secondary small mb-0">共 <span th:text="${page.total}">0</span> 门课程</p>
-        </div>
-    </div>
+    <!-- 品牌 Hero 与搜索 -->
+    <section class="hero">
+        <div class="container">
+            <span class="hero-eyebrow"><i class="bi bi-lightning-charge-fill"></i>专业团课 · 在线预约</span>
+            <h1>找到你的下一节<br><span class="accent">训练课程</span></h1>
+            <p class="hero-desc">
+                覆盖瑜伽、普拉提、动感单车、搏击与力量训练，实时查看课程名额，一键完成预约，灵活安排每一次训练。
+            </p>
 
-    <div class="card toolbar-card border-0 mb-4">
-        <div class="card-body">
-            <form class="row g-2 align-items-end" method="get" th:action="@{/portal/courses}">
-                <div class="col-12 col-md-8">
-                    <label class="form-label" for="keyword">课程名称</label>
-                    <input type="text" class="form-control" id="keyword" name="keyword"
-                           th:value="${keyword}" placeholder="输入课程名称搜索">
+            <form class="hero-search" method="get" th:action="@{/portal/courses}" role="search">
+                <div class="search-field">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="keyword" name="keyword" class="form-control" th:value="${keyword}"
+                           placeholder="搜索课程名称，如：瑜伽、动感单车" aria-label="搜索课程名称">
                 </div>
-                <div class="col-12 col-md-4 d-flex gap-2 filter-actions justify-content-md-end">
-                    <button type="submit" class="btn btn-primary px-4">搜索</button>
-                    <a class="btn btn-outline-secondary" th:href="@{/portal/courses}">重置</a>
-                </div>
+                <button type="submit" class="btn-hero-search"><i class="bi bi-search me-1"></i>搜索课程</button>
             </form>
+
+            <div class="hero-meta">
+                <span><i class="bi bi-collection-play"></i>当前在架 <strong th:text="${page.total}">0</strong> 门课程</span>
+                <span><i class="bi bi-people"></i>小班教学 · 名额实时同步</span>
+                <span><i class="bi bi-calendar2-x"></i>开课前支持在线取消</span>
+            </div>
         </div>
-    </div>
+    </section>
 
-    <div th:if="${page.records.empty}" class="empty-state">
-        <strong>暂无符合条件的课程</strong>
-        换个关键词试试，或稍后再来看看。
-    </div>
+    <div class="container py-4 py-lg-5">
+        <div th:if="${keyword != null and !keyword.isEmpty()}" class="search-result-bar">
+            <span>
+                搜索关键词 <strong th:text="|“${keyword}”|">“瑜伽”</strong>，共找到
+                <strong th:text="${page.total}">0</strong> 门相关课程
+            </span>
+            <a class="clear-link" th:href="@{/portal/courses}">
+                <i class="bi bi-x-circle"></i>清除筛选，查看全部课程
+            </a>
+        </div>
 
-    <div class="row g-4" th:unless="${page.records.empty}">
-        <div class="col-12 col-md-6 col-lg-4" th:each="c : ${page.records}">
-            <div class="card course-card h-100 d-flex flex-column">
-                <div class="course-cover img-fallback d-flex align-items-center justify-content-center">
-                    <img th:if="${c.image != null and !c.image.isEmpty()}" th:src="@{${c.image}}"
-                         alt="课程配图">
-                    <span th:unless="${c.image != null and !c.image.isEmpty()}"
-                          class="text-secondary small">暂无配图</span>
-                </div>
+        <div class="section-head">
+            <div>
+                <h2 th:text="${keyword != null and !keyword.isEmpty() ? '搜索结果' : '全部课程'}">全部课程</h2>
+                <p class="section-sub">课程按开课时间排序，名额有限，约满即止</p>
+            </div>
+            <span class="section-count"><i class="bi bi-grid-3x3-gap"></i>共 <span th:text="${page.total}">0</span> 门</span>
+        </div>
 
-                <div class="card-body d-flex flex-column">
-                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                        <h2 class="h5 course-title mb-0" th:text="${c.name}">瑜伽基础课</h2>
-                        <span class="badge flex-shrink-0"
+        <div th:if="${page.records.empty}" class="empty-state">
+            <span class="empty-icon"><i class="bi bi-search"></i></span>
+            <strong>暂无符合条件的课程</strong>
+            <p>换个关键词试试，或清除筛选查看全部在架课程。</p>
+            <a class="btn btn-primary" th:href="@{/portal/courses}"><i class="bi bi-arrow-counterclockwise"></i>查看全部课程</a>
+        </div>
+
+        <div class="row g-4 course-grid" th:unless="${page.records.empty}">
+            <div class="col-12 col-md-6 col-xl-4" th:each="c : ${page.records}">
+                <article class="card course-card">
+                    <div class="course-cover img-fallback">
+                        <img th:if="${c.image != null and !c.image.isEmpty()}" th:src="@{${c.image}}"
+                             alt="课程配图" loading="lazy">
+                        <div th:unless="${c.image != null and !c.image.isEmpty()}" class="cover-placeholder">
+                            <i class="bi bi-activity"></i>
+                            <span>FITNESS CLASS</span>
+                        </div>
+                        <span class="course-status"
                               th:classappend="${c.stateText == '可预约'
-                                               ? 'text-bg-success'
-                                               : (c.stateText == '已满' ? 'text-bg-danger' : 'text-bg-secondary')}"
+                                               ? 'status-available'
+                                               : (c.stateText == '已满' ? 'status-full' : 'status-ended')}"
                               th:text="${c.stateText}">可预约</span>
                     </div>
 
-                    <div class="course-meta mb-2">
-                        <span th:text="${c.coachName}">王老师</span>
-                        <span th:if="${c.coachTitle != null and !c.coachTitle.isEmpty()}"
-                              th:text="|· ${c.coachTitle}|">· 高级瑜伽教练</span>
-                    </div>
+                    <div class="course-body">
+                        <h3 class="course-title" th:text="${c.name}">瑜伽基础课</h3>
 
-                    <div class="course-meta">
-                        <span th:text="${#temporals.format(c.startTime, 'yyyy-MM-dd HH:mm')}">2026-12-15 19:00</span>
-                        <span> ~ </span>
-                        <span th:text="${#temporals.format(c.endTime, 'HH:mm')}">20:00</span>
-                    </div>
-
-                    <div class="mt-auto pt-3"
-                         th:with="percent=${c.capacity != null and c.capacity > 0
-                                           ? (c.bookedCount * 100 / c.capacity) : 0}">
-                        <div class="d-flex justify-content-between align-items-center small text-secondary mb-1">
-                            <span>预约进度</span>
-                            <span th:text="${c.capacityText}">8/20</span>
+                        <div class="course-coach">
+                            <span class="coach-avatar-sm"
+                                  th:text="${#strings.substring(c.coachName, 0, 1)}">王</span>
+                            <span class="coach-name" th:text="${c.coachName}">王老师</span>
+                            <span class="coach-title"
+                                  th:if="${c.coachTitle != null and !c.coachTitle.isEmpty()}"
+                                  th:text="|· ${c.coachTitle}|">· 高级瑜伽教练</span>
                         </div>
-                        <div class="progress" role="progressbar" style="height:8px;"
-                             th:attr="aria-valuenow=${percent}" aria-valuemin="0" aria-valuemax="100">
-                            <div class="progress-bar"
-                                 th:classappend="${c.stateText == '已满'
-                                                  ? 'bg-danger'
-                                                  : (c.stateText == '已结束' ? 'bg-secondary' : 'bg-success')}"
-                                 th:style="|width:${percent}%|"></div>
+
+                        <div class="meta-list">
+                            <div class="meta-item">
+                                <i class="bi bi-calendar3"></i>
+                                <span th:text="${#temporals.format(c.startTime, 'yyyy-MM-dd')}">2026-12-15</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="bi bi-clock"></i>
+                                <span th:text="|${#temporals.format(c.startTime, 'HH:mm')} - ${#temporals.format(c.endTime, 'HH:mm')}|">19:00 - 20:00</span>
+                            </div>
+                        </div>
+
+                        <div class="capacity-block"
+                             th:with="percent=${c.capacity != null and c.capacity > 0
+                                               ? (c.bookedCount * 100 / c.capacity) : 0}">
+                            <div class="capacity-top">
+                                <span>名额进度</span>
+                                <span><strong th:text="${c.capacityText}">8/20</strong></span>
+                            </div>
+                            <div class="progress" role="progressbar" style="height:7px;"
+                                 th:attr="aria-valuenow=${percent}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar"
+                                     th:classappend="${c.stateText == '已满'
+                                                      ? 'bg-danger'
+                                                      : (c.stateText == '已结束' ? 'bg-secondary' : 'bg-success')}"
+                                     th:style="|width:${percent}%|"></div>
+                            </div>
+                        </div>
+
+                        <div class="course-footer">
+                            <a class="btn-course" th:href="@{/portal/courses/{id}(id=${c.id})}">
+                                查看详情 <i class="bi bi-arrow-right"></i>
+                            </a>
                         </div>
                     </div>
-                </div>
-
-                <div class="card-footer bg-white border-0 course-footer px-3 pb-3">
-                    <a class="btn btn-outline-primary w-100"
-                       th:href="@{/portal/courses/{id}(id=${c.id})}">查看详情</a>
-                </div>
+                </article>
             </div>
         </div>
-    </div>
 
-    <div class="mt-4">
-        <div th:replace="~{fragments/layout :: pagination(${page}, ${baseUrl})}"></div>
+        <div class="mt-4">
+            <div th:replace="~{fragments/layout :: pagination(${page}, ${baseUrl})}"></div>
+        </div>
     </div>
 </main>
 
