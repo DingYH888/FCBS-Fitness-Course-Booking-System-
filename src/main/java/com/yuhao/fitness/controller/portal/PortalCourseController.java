@@ -45,7 +45,8 @@ public class PortalCourseController {
                          @AuthenticationPrincipal LoginUser loginUser,
                          Model model) {
         model.addAttribute("course", courseService.getPortalById(id));
-        if (loginUser != null) {
+        // 仅学员展示自己的预约信息；管理员进入前台只读浏览课程
+        if (loginUser != null && "STUDENT".equals(loginUser.getSysUser().getRole())) {
             model.addAttribute("myReservation",
                     reservationService.getMyActiveReservation(loginUser.getUserId(), id));
         }

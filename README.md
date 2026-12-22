@@ -287,7 +287,7 @@ Windows 配置文件通常为 `my.ini`，Linux/macOS 通常为 `my.cnf`。
 ### 4. 403 无权限
 
 - `/admin/**` 仅允许 `ADMIN`；使用 `student01` 访问会返回 403，这是预期行为。
-- `/portal/**` 允许 `ADMIN` 与 `STUDENT`，但预约/取消等写操作要求登录。
+- `/portal/reservations/**`（预约、取消、我的预约）仅允许 `STUDENT`；管理员可只读浏览 `/portal/courses/**`，但点击预约、直接 POST 预约或访问 `/portal/reservations` 均返回 403。
 - 所有 POST 表单必须由 Thymeleaf 的 `th:action` 渲染，以自动注入 CSRF Token；手写 `<form action="...">` 缺少 `_csrf` 会返回 403。
 - 退出登录是 POST 请求；直接用 GET 访问 `/logout` 不会生效。
 - 若修改了数据库角色，请重新登录，确保 `LoginUser` 重新加载权限。

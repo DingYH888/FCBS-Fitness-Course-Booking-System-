@@ -39,9 +39,10 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PUBLIC_URLS).permitAll()
-                        // 课程浏览对游客开放，预约/取消等写操作仍要求登录
+                        // 课程浏览对游客开放；前台预约、取消、我的预约仅学员可用（管理员只读浏览课程）
                         .requestMatchers(HttpMethod.GET, "/portal/courses", "/portal/courses/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/portal/reservations/**").hasRole("STUDENT")
                         .requestMatchers("/portal/**").hasAnyRole("ADMIN", "STUDENT")
                         .anyRequest().authenticated())
                 .formLogin(form -> form

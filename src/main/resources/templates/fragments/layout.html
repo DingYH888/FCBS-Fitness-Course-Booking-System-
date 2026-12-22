@@ -33,7 +33,7 @@
                         <a class="nav-link" th:classappend="${active == 'courses'} ? 'active'"
                            th:href="@{/portal/courses}"><i class="bi bi-grid-1x2 me-1"></i>课程中心</a>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item" sec:authorize="hasRole('STUDENT')">
                         <a class="nav-link" th:classappend="${active == 'reservations'} ? 'active'"
                            th:href="@{/portal/reservations}"><i class="bi bi-calendar2-check me-1"></i>我的预约</a>
                     </li>
@@ -361,8 +361,8 @@
         </div>
         <div class="footer-links">
             <a th:href="@{/portal/courses}">课程中心</a>
-            <a th:href="@{/portal/reservations}">我的预约</a>
-            <a th:href="@{/login}">登录</a>
+            <a th:href="@{/portal/reservations}" sec:authorize="hasRole('STUDENT')">我的预约</a>
+            <a th:href="@{/login}" sec:authorize="!isAuthenticated()">登录</a>
         </div>
         <div class="footer-copy">© 2026 FITNESS · 专业团课在线预约平台</div>
     </div>
